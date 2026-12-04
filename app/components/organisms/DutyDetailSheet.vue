@@ -14,6 +14,7 @@
  * Semi-smart organism: data flows in via props, the pure `useDutyDetail`
  * composable derives legs + logged flags. No store access.
  */
+import { resolveDutyColor } from '~/utils/dutyColors'
 import type { FlightLeg, Legend, Schedule } from '~/types'
 
 interface Props {
@@ -43,15 +44,22 @@ const dutyLabel = computed(() => {
   return legendByCode.value[code]?.label ?? code
 })
 
+const { theme } = useTheme()
+
 const dutyColor = computed(() => {
   const code = detail.value.dutyType
   const fromLegend = code ? legendByCode.value[code]?.color : undefined
-  return fromLegend ?? props.schedule?.base_color ?? ''
+  const raw = fromLegend ?? props.schedule?.base_color ?? ''
+  return resolveDutyColor(raw, theme.value === 'dark') ?? raw
 })
 
 const statusLabel = computed(() => {
   if (!props.schedule) return ''
-  return props.schedule.status === 2 ? 'Completed' : 'Upcoming'
+  if (props.schedule.status === 2) return 'Completed'
+  if (detail.value.totalLegs > 0 && detail.value.loggedCount === detail.value.totalLegs) {
+    return 'Active · All legs logged'
+  }
+  return 'Upcoming'
 })
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
@@ -103,9 +111,12 @@ function chipStyle(color: string): Record<string, string> {
             <span class="duty-detail__block">{{ leg.blockTime }}</span>
           </div>
           <span class="duty-detail__leg-status">
-            <Icon v-if="leg.isLogged" name="check" :size="16" decorative />
+            <span v-if="leg.isLogged" class="duty-detail__logged-pill">
+              <Icon name="check" :size="13" :stroke-width="2.5" decorative />
+              Logged
+            </span>
             <span v-else class="duty-detail__not-logged">
-              <Icon name="clock" :size="14" decorative />
+              <Icon name="clock" :size="13" decorative />
               Not logged
             </span>
           </span>
@@ -143,20 +154,31 @@ function chipStyle(color: string): Record<string, string> {
   &__chip {
     display: inline-flex;
     align-items: center;
-    padding: 2px var(--space-2);
+    gap: 6px;
+    padding: 3px var(--space-2);
     border-radius: var(--radius-full);
     font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-bold);
     text-transform: uppercase;
-    letter-spacing: 0.02em;
-    color: var(--duty-color, var(--color-text-secondary));
-    background: color-mix(in srgb, var(--duty-color, var(--color-text-secondary)) 12%, transparent);
+    letter-spacing: 0.03em;
+    color: var(--color-text-primary);
+    background: color-mix(in srgb, var(--duty-color, var(--color-text-secondary)) 14%, var(--color-surface));
+    border: 1px solid color-mix(in srgb, var(--duty-color, var(--color-text-secondary)) 35%, var(--color-border-subtle));
+
+    &::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--duty-color, var(--color-text-secondary));
+      flex-shrink: 0;
+    }
   }
 
   &__status {
     font-size: var(--fs-xs);
     color: var(--color-text-secondary);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-semibold);
   }
 
   &__legs {
@@ -172,9 +194,10 @@ function chipStyle(color: string): Record<string, string> {
     display: grid;
     grid-template-columns: 1fr auto;
     align-items: start;
-    gap: var(--space-1) var(--space-3);
-    padding: var(--space-3);
+    gap: var(--space-2) var(--space-3);
+    padding: var(--space-3) var(--space-4);
     background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-md);
     box-shadow: var(--shadow-xs);
   }
@@ -182,35 +205,42 @@ function chipStyle(color: string): Record<string, string> {
   &__leg-head {
     display: flex;
     flex-direction: column;
-    gap: 1px;
+    gap: 2px;
     min-width: 0;
   }
 
   &__flightno {
-    font-size: var(--fs-base-sm);
+    font-size: var(--fs-xs);
     font-weight: var(--fw-bold);
-    color: var(--color-text-primary);
-    letter-spacing: 0.02em;
+    color: var(--color-text-muted);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
   }
 
   &__route {
     font-size: var(--fs-md);
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-bold);
     color: var(--color-text-primary);
+    letter-spacing: 0.01em;
   }
 
   &__leg-body {
-    grid-column: 1;
+    grid-column: 1 / -1;
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border-subtle);
     font-size: var(--fs-xs);
     color: var(--color-text-secondary);
   }
 
   &__times {
     font-variant-numeric: tabular-nums;
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-bold);
+    color: var(--color-text-primary);
   }
 
   &__aircraft {
@@ -218,28 +248,49 @@ function chipStyle(color: string): Record<string, string> {
   }
 
   &__block {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface-alt);
     font-variant-numeric: tabular-nums;
+    font-weight: var(--fw-semibold);
+    color: var(--color-text-secondary);
   }
 
   &__leg-status {
     grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: center;
-    color: var(--color-success);
+    grid-row: 1;
+    align-self: start;
     display: inline-flex;
     align-items: center;
   }
 
-  &__leg--logged &__leg-status {
-    color: var(--color-success);
+  &__logged-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-safe-bg);
+    border: 1px solid var(--color-safe-border);
+    color: var(--color-safe-fg);
+    font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
   }
 
   &__not-logged {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    color: var(--color-text-muted);
+    gap: 4px;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--color-soon-bg);
+    border: 1px solid var(--color-soon-border);
+    color: var(--color-soon-fg);
     font-size: var(--fs-xs);
+    font-weight: var(--fw-semibold);
+    white-space: nowrap;
   }
 
   &__empty {

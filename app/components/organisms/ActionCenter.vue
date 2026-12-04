@@ -34,9 +34,9 @@ function navigate(item: ActionCenterItem) {
 <template>
   <article class="action-center" aria-labelledby="action-center-title">
     <header class="action-center__header">
-      <h2 id="action-center-title" class="action-center__title">Action center</h2>
+      <h2 id="action-center-title" class="action-center__title">Action Center</h2>
       <Badge
-        :variant="items.length > 0 ? 'neutral' : 'safe'"
+        :variant="items.length > 0 ? 'expired' : 'safe'"
         :label="items.length > 0 ? `${items.length} open` : 'All clear'"
       />
     </header>
@@ -46,7 +46,7 @@ function navigate(item: ActionCenterItem) {
     </p>
 
     <ul v-else class="action-center__list">
-      <li v-for="item in items" :key="item.id">
+      <li v-for="item in items" :key="item.id" class="action-center__item">
         <button
           type="button"
           class="action-center__row"
@@ -54,7 +54,9 @@ function navigate(item: ActionCenterItem) {
           :data-action-id="item.id"
           @click="navigate(item)"
         >
-          <Icon :name="ICON_BY_SEVERITY[item.severity]" :size="18" decorative />
+          <span class="action-center__icon" :class="`action-center__icon--${item.severity}`">
+            <Icon :name="ICON_BY_SEVERITY[item.severity]" :size="16" decorative />
+          </span>
           <span class="action-center__copy">
             <span class="action-center__row-title">{{ item.title }}</span>
             <span class="action-center__row-body">{{ item.body }}</span>
@@ -68,100 +70,145 @@ function navigate(item: ActionCenterItem) {
 
 <style scoped lang="scss">
 .action-center {
-  display: grid;
-  gap: var(--space-3);
-  padding: var(--space-4);
-  border-radius: var(--radius-card);
+  display: flex;
+  flex-direction: column;
   background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
+  overflow: hidden;
 
   &__header {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-3);
+    border-bottom: 1px solid var(--color-border-subtle);
   }
 
   &__title {
     margin: 0;
     color: var(--color-text-primary);
-    font-size: var(--fs-xl);
+    font-size: var(--fs-lg);
+    font-weight: var(--fw-bold);
+    letter-spacing: -0.015em;
     line-height: 1.25;
   }
 
   &__empty {
     margin: 0;
+    padding: var(--space-5) var(--space-4);
     color: var(--color-text-secondary);
     font-size: var(--fs-base-sm);
+    text-align: center;
   }
 
   &__list {
     list-style: none;
     margin: 0;
     padding: 0;
-    display: grid;
-    gap: var(--space-2);
+    display: flex;
+    flex-direction: column;
+  }
+
+  &__item {
+    border-bottom: 1px solid var(--color-border-subtle);
+
+    &:last-child {
+      border-bottom: 0;
+    }
   }
 
   &__row {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
+    gap: var(--space-3);
     width: 100%;
-    min-height: var(--control-height-lg);
-    padding: var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    background: var(--color-surface-alt);
-    color: var(--color-chart-accent);
+    min-height: 48px;
+    padding: 10px var(--space-4);
+    border: 0;
+    background: transparent;
     cursor: pointer;
     font: inherit;
     text-align: left;
-    transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.05s ease;
+    transition: background 0.14s ease;
 
     &:hover {
-      background: var(--color-overlay);
-    }
-
-    &:active {
-      transform: translateY(0.5px);
+      background: var(--color-surface-alt);
     }
 
     &:focus-visible {
-      outline: none;
-      box-shadow: var(--shadow-focus);
+      outline: 2px solid transparent;
+      outline-offset: -2px;
+      box-shadow: inset 0 0 0 2px var(--color-red);
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+
+    &--danger {
+      background: var(--color-expired-bg);
+      color: var(--color-expired-fg);
     }
 
     &--warning {
+      background: var(--color-soon-bg);
       color: var(--color-soon-fg);
     }
 
-    &--danger {
-      color: var(--color-danger);
+    &--info {
+      background: var(--color-info-bg);
+      color: var(--color-info-fg);
     }
   }
 
   &__copy {
     flex: 1;
-    display: grid;
-    gap: 2px;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
     min-width: 0;
   }
 
   &__row-title {
     color: var(--color-text-primary);
-    font-size: var(--fs-base);
+    font-size: var(--fs-base-sm);
     font-weight: var(--fw-semibold);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
   }
 
   &__row-body {
-    color: var(--color-text-secondary);
-    font-size: var(--fs-base-sm);
+    color: var(--color-text-muted);
+    font-size: var(--fs-sm);
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
   }
 
   &__chevron {
     color: var(--color-text-muted);
     flex-shrink: 0;
+    transition: transform 0.15s ease, color 0.15s ease;
+  }
+
+  &__row:hover &__chevron {
+    color: var(--color-text-primary);
+    transform: translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .action-center__chevron {
+    transition: none;
+    transform: none !important;
   }
 }
 </style>

@@ -39,9 +39,9 @@ const statusLabel = computed(() => {
 </script>
 
 <template>
-  <li class="document-list-item">
+  <li class="document-list-item" :class="`document-list-item--${expiry.status}`">
     <div class="document-list-item__icon">
-      <Icon name="file-text" :size="18" />
+      <Icon name="file-text" :size="18" decorative />
     </div>
     <div class="document-list-item__main">
       <span class="document-list-item__label">{{ label }}</span>
@@ -56,8 +56,13 @@ const statusLabel = computed(() => {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-2);
-  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--color-border-subtle);
+  transition: background 0.14s ease;
+
+  &:last-child {
+    border-bottom: 0;
+  }
 
   &:hover {
     background: var(--color-surface-alt);
@@ -67,35 +72,54 @@ const statusLabel = computed(() => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
+    width: 38px;
+    height: 38px;
     border-radius: var(--radius-md);
     background: var(--color-surface-alt);
     color: var(--color-text-secondary);
     flex-shrink: 0;
   }
 
+  &--expired &__icon {
+    background: var(--color-expired-bg);
+    color: var(--color-expired-fg);
+  }
+
+  &--soon &__icon {
+    background: var(--color-soon-bg);
+    color: var(--color-soon-fg);
+  }
+
+  &--safe &__icon {
+    background: var(--color-safe-bg);
+    color: var(--color-safe-fg);
+  }
+
   &__main {
     flex: 1;
     display: flex;
     flex-direction: column;
-    line-height: 1.25;
+    gap: 2px;
+    line-height: 1.3;
     min-width: 0;
   }
 
   &__label {
     font-size: var(--fs-base);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-semibold);
     color: var(--color-text-primary);
-    white-space: nowrap;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
   }
 
   &__date {
     font-size: var(--fs-sm);
-    color: var(--color-text-secondary);
+    color: var(--color-text-muted);
     font-weight: var(--fw-medium);
+    font-variant-numeric: tabular-nums;
   }
 }
 </style>

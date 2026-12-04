@@ -86,28 +86,40 @@ defineEmits<{ (e: 'click'): void }>()
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  padding: var(--space-2) var(--space-3);
+  justify-content: center;
+  gap: 3px;
+  padding: 6px var(--space-1);
   background: transparent;
   border: 0;
+  border-radius: var(--radius-md);
   color: var(--color-text-secondary);
   cursor: pointer;
-  min-width: 64px;
+  min-width: 0;
+  min-height: 48px;
   flex: 1;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, background 0.15s ease;
 
   &--active {
     color: var(--color-red);
   }
 
+  &--active &__icon-wrap {
+    background: var(--color-red-soft);
+  }
+
+  &--active &__label {
+    font-weight: var(--fw-bold);
+  }
+
   &:hover:not(.bottom-nav-item--active) {
     color: var(--color-text-primary);
+    background: var(--color-overlay);
   }
 
   &:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
     box-shadow: var(--shadow-focus);
-    border-radius: var(--radius-sm);
   }
 
   &__icon-wrap {
@@ -115,27 +127,32 @@ defineEmits<{ (e: 'click'): void }>()
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    height: 24px;
+    width: 44px;
+    height: 28px;
+    border-radius: var(--radius-full);
+    transition: background 0.18s ease;
   }
 
   &__label {
     font-size: var(--fs-xs);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-semibold);
     line-height: 1.2;
+    letter-spacing: 0.01em;
   }
 
   &__badge {
     position: absolute;
-    top: -4px;
-    right: -8px;
+    top: -3px;
+    right: 2px;
     min-width: 16px;
     height: 16px;
     padding: 0 4px;
-    background: var(--color-red);
-    color: #fff;
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent);
     border-radius: var(--radius-full);
     font-size: 10px;
     font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
     display: inline-flex;
     align-items: center;
     justify-content: center;

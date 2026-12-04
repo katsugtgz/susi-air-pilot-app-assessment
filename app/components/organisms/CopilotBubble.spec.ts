@@ -164,4 +164,14 @@ describe('CopilotBubble', () => {
     await new Promise((r) => setTimeout(r, 0))
     expect(document.querySelector('.copilot-sheet')).toBeNull()
   })
+
+  it('opens the sheet via keyboard click (Enter/Space without pointer events)', async () => {
+    const wrapper = mount(CopilotBubble, { attachTo: document.body })
+    await flushPromises()
+    const btn = document.querySelector('.copilot-bubble') as HTMLButtonElement
+    btn.click()
+    await flushPromises()
+    expect(wrapper.emitted('open')).toBeDefined()
+    expect(document.querySelector('.copilot-sheet')).not.toBeNull()
+  })
 })

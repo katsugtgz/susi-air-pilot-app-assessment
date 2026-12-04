@@ -31,9 +31,22 @@ withDefaults(defineProps<Props>(), { columns: 2 })
 .schedule-legend {
   list-style: none;
   margin: 0;
-  padding: 0;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-sm);
   display: grid;
   grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
   gap: var(--space-3) var(--space-4);
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    padding: var(--space-4) var(--space-5);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 </style>

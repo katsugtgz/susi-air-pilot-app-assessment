@@ -34,7 +34,15 @@ const state = computed<'safe' | 'warning' | 'danger'>(() => {
 </script>
 
 <template>
-  <div class="progress-bar" :class="`progress-bar--${state}`">
+  <div
+    class="progress-bar"
+    :class="`progress-bar--${state}`"
+    role="progressbar"
+    :aria-valuenow="value"
+    :aria-valuemin="0"
+    :aria-valuemax="max"
+    :aria-label="label || undefined"
+  >
     <div v-if="label || showValue" class="progress-bar__caption">
       <span v-if="label" class="progress-bar__label">{{ label }}</span>
       <span v-if="showValue" class="progress-bar__value">
@@ -70,11 +78,12 @@ const state = computed<'safe' | 'warning' | 'danger'>(() => {
     font-size: var(--fs-base-sm);
     font-weight: var(--fw-bold);
     color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
   }
 
   &__track {
     width: 100%;
-    background: rgba(14, 33, 56, 0.08);
+    background: var(--color-ring-track);
     border-radius: var(--radius-full);
     overflow: hidden;
   }
@@ -86,13 +95,13 @@ const state = computed<'safe' | 'warning' | 'danger'>(() => {
   }
 
   &--safe &__fill {
-    background: var(--color-success);
+    background: var(--color-ring-safe);
   }
   &--warning &__fill {
-    background: var(--color-warning);
+    background: var(--color-ring-warning);
   }
   &--danger &__fill {
-    background: var(--color-danger);
+    background: var(--color-ring-danger);
   }
 }
 </style>

@@ -65,23 +65,25 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
 <template>
   <section class="schedule-calendar-grid">
     <header class="schedule-calendar-grid__header">
-      <button
-        type="button"
-        class="schedule-calendar-grid__nav"
-        aria-label="Previous month"
-        @click="shiftMonth(-1)"
-      >
-        <Icon name="chevron-left" :size="20" />
-      </button>
       <h2 class="schedule-calendar-grid__month">{{ monthLabel }}</h2>
-      <button
-        type="button"
-        class="schedule-calendar-grid__nav"
-        aria-label="Next month"
-        @click="shiftMonth(1)"
-      >
-        <Icon name="chevron-right" :size="20" />
-      </button>
+      <div class="schedule-calendar-grid__controls">
+        <button
+          type="button"
+          class="schedule-calendar-grid__nav"
+          aria-label="Previous month"
+          @click="shiftMonth(-1)"
+        >
+          <Icon name="chevron-left" :size="20" />
+        </button>
+        <button
+          type="button"
+          class="schedule-calendar-grid__nav"
+          aria-label="Next month"
+          @click="shiftMonth(1)"
+        >
+          <Icon name="chevron-right" :size="20" />
+        </button>
+      </div>
     </header>
 
     <div class="schedule-calendar-grid__weekdays">
@@ -118,9 +120,18 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
   flex-direction: column;
   gap: var(--space-3);
   background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
-  padding: var(--space-4);
+  padding: var(--space-3);
   box-shadow: var(--shadow-sm);
+
+  @media (min-width: 420px) {
+    padding: var(--space-4);
+  }
+
+  @media (min-width: 768px) {
+    padding: var(--space-5);
+  }
 
   &__header {
     display: flex;
@@ -129,10 +140,17 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
     gap: var(--space-3);
   }
 
+  &__controls {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+  }
+
   &__month {
     margin: 0;
     font-size: var(--fs-lg);
-    font-weight: var(--fw-bold);
+    font-weight: var(--fw-extrabold);
+    letter-spacing: -0.015em;
     color: var(--color-text-primary);
   }
 
@@ -140,25 +158,28 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 36px;
-    height: 36px;
-    background: transparent;
-    border: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-full);
     color: var(--color-text-secondary);
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 
     &:hover {
-      background: var(--color-surface-alt);
+      background: var(--color-surface);
+      border-color: var(--color-border);
       color: var(--color-text-primary);
     }
 
     &:active {
-      transform: scale(0.92);
+      transform: scale(0.94);
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
     }
   }
@@ -166,7 +187,13 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
   &__weekdays {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--space-1);
+    gap: 4px;
+    padding-bottom: var(--space-1);
+    border-bottom: 1px solid var(--color-border-subtle);
+
+    @media (min-width: 640px) {
+      gap: 6px;
+    }
   }
 
   &__weekday {
@@ -174,15 +201,28 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
     font-size: var(--fs-xs);
     font-weight: var(--fw-bold);
     color: var(--color-text-muted);
-    letter-spacing: 0.04em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    padding: var(--space-1) 0;
+    padding: 2px 0;
   }
 
   &__cells {
     display: grid;
     grid-template-columns: repeat(7, minmax(0, 1fr));
-    gap: var(--space-1);
+    gap: 4px;
+
+    @media (min-width: 640px) {
+      gap: 6px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .month-prev-enter-active,
+  .month-prev-leave-active,
+  .month-next-enter-active,
+  .month-next-leave-active {
+    transition: none;
   }
 }
 

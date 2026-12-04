@@ -47,10 +47,11 @@ const initials = computed(() => {
   border-radius: 50%;
   overflow: hidden;
   background: var(--color-surface-alt);
-  color: var(--color-text-secondary);
+  color: var(--color-text-primary);
   font-weight: var(--fw-bold);
-  border: 1px solid var(--color-border);
+  border: 1.5px solid var(--color-border);
   flex-shrink: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 
   &--sm {
     width: 28px;

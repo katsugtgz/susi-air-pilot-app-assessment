@@ -47,4 +47,12 @@ describe('ProgressRing', () => {
     })
     expect(wrapper.classes()).toContain('progress-ring--warning')
   })
+
+  it('exposes progressbar ARIA semantics and preserves a visible gap below 100%', () => {
+    const wrapper = mount(ProgressRing, { props: { value: 99.3, max: 100, unit: 'h', label: 'Monthly' } })
+    expect(wrapper.attributes('role')).toBe('progressbar')
+    expect(wrapper.attributes('aria-valuenow')).toBe('99.3')
+    expect(wrapper.attributes('aria-valuemax')).toBe('100')
+    expect(Number(wrapper.find('.progress-ring__value').attributes('stroke-dashoffset'))).toBeGreaterThan(7)
+  })
 })

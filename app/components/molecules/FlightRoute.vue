@@ -41,14 +41,20 @@ defineProps<Props>()
 .flight-route {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
 
   &__flightno {
+    display: inline-flex;
+    align-self: flex-start;
+    padding: 2px 8px;
+    border-radius: var(--radius-full);
+    background: var(--route-badge-bg, var(--color-surface-alt));
     font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    color: var(--color-text-secondary);
-    letter-spacing: 0.04em;
+    font-weight: var(--fw-bold);
+    color: var(--route-muted, var(--color-text-secondary));
+    letter-spacing: 0.06em;
     text-transform: uppercase;
+    font-variant-numeric: tabular-nums;
   }
 
   &__row {
@@ -61,7 +67,7 @@ defineProps<Props>()
   &__airport {
     display: flex;
     flex-direction: column;
-    line-height: 1.1;
+    line-height: 1.05;
 
     &--arr {
       text-align: right;
@@ -70,16 +76,17 @@ defineProps<Props>()
   }
 
   &__icao {
-    font-size: var(--fs-lg);
-    font-weight: var(--fw-bold);
-    color: var(--color-text-primary);
-    letter-spacing: 0.02em;
+    font-size: var(--fs-2xl);
+    font-weight: var(--fw-extrabold);
+    color: var(--route-fg, var(--color-text-primary));
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
   }
 
   &__city {
     font-size: var(--fs-sm);
-    color: var(--color-text-secondary);
-    margin-top: 2px;
+    color: var(--route-muted, var(--color-text-secondary));
+    margin-top: 3px;
   }
 
   &__connector {
@@ -87,20 +94,29 @@ defineProps<Props>()
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    color: var(--color-text-muted);
+    color: var(--route-muted, var(--color-text-muted));
+
+    &::before,
+    &::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--route-dot, var(--color-border));
+      flex-shrink: 0;
+    }
   }
 
   &__line {
     flex: 1;
     height: 1px;
-    background: var(--color-border);
-    border-top: 1px dashed var(--color-border);
+    border-top: 1.5px dashed var(--route-line, var(--color-border));
     background: transparent;
   }
 
   &__plane {
-    color: var(--color-red);
-    transform: rotate(0deg);
+    color: var(--route-plane, var(--color-red));
+    transform: rotate(45deg);
   }
 }
 </style>

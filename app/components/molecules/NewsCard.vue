@@ -5,6 +5,8 @@
  * title, and optional meta (date / read time).
  */
 
+import { formatDateGB } from '~/utils/dates'
+
 interface Props {
   category?: string
   title: string
@@ -15,7 +17,21 @@ interface Props {
   /** Render the image eagerly (above-the-fold carousel card). */
   eager?: boolean
 }
-defineProps<Props>()
+const props = defineProps<Props>()
+
+const formattedDate = computed(() => {
+  if (!props.date) return ''
+  // Normalize "May 28, 2026" without local-timezone drift before UTC formatting.
+  const usMatch = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/.exec(props.date.trim())
+  if (usMatch) {
+    const [, month, day, year] = usMatch
+    return `${String(Number(day)).padStart(2, '0')} ${month!.slice(0, 3)} ${year}`
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(props.date.trim())) {
+    return formatDateGB(props.date.trim())
+  }
+  return props.date
+})
 </script>
 
 <template>
@@ -44,8 +60,8 @@ defineProps<Props>()
       <h3 class="news-card__title">{{ title }}</h3>
       <p v-if="excerpt" class="news-card__excerpt">{{ excerpt }}</p>
       <div v-if="date || readTime" class="news-card__meta">
-        <span v-if="date">{{ date }}</span>
-        <span v-if="date && readTime" aria-hidden="true">·</span>
+        <span v-if="formattedDate">{{ formattedDate }}</span>
+        <span v-if="formattedDate && readTime" aria-hidden="true">·</span>
         <span v-if="readTime">{{ readTime }}</span>
       </div>
     </div>
@@ -57,55 +73,82 @@ defineProps<Props>()
   display: flex;
   flex-direction: column;
   background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-sm);
   overflow: hidden;
-  width: 280px;
+  width: 286px;
   flex-shrink: 0;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+
+  &:hover {
+    border-color: var(--color-border);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
 
   &__media {
+    position: relative;
     width: 100%;
     aspect-ratio: 16 / 9;
     background: var(--color-surface-alt);
     overflow: hidden;
 
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(12, 29, 51, 0.24) 0%, transparent 45%);
+      pointer-events: none;
+    }
+
     img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.35s var(--ease-smooth-out, ease);
     }
   }
 
+  &:hover &__media img {
+    transform: scale(1.03);
+  }
+
   &__body {
+    flex: 1;
     padding: var(--space-4);
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
   }
-  
+
   &__category {
     width: fit-content;
     font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
-    color: var(--color-text-secondary);
-    background: var(--color-surface-alt);
-    padding: 2px var(--space-2);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-info-fg);
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    padding: 2px 9px;
     border-radius: var(--radius-full);
   }
 
   &__title {
     margin: 0;
-    font-size: var(--fs-md);
+    font-size: 15px;
     font-weight: var(--fw-bold);
     color: var(--color-text-primary);
-    line-height: 1.3;
+    line-height: 1.32;
+    letter-spacing: -0.01em;
   }
 
   &__excerpt {
     margin: 0;
-    font-size: var(--fs-base);
+    font-size: var(--fs-base-sm);
     color: var(--color-text-secondary);
-    line-height: 1.4;
+    line-height: 1.48;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     line-clamp: 2;
@@ -114,11 +157,23 @@ defineProps<Props>()
   }
 
   &__meta {
+    margin-top: auto;
+    padding-top: var(--space-2);
     display: flex;
+    align-items: center;
     gap: var(--space-2);
     font-size: var(--fs-xs);
-    color: var(--color-text-secondary);
-    margin-top: var(--space-1);
+    font-weight: var(--fw-medium);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news-card,
+  .news-card__media img {
+    transition: none;
+    transform: none !important;
   }
 }
 </style>

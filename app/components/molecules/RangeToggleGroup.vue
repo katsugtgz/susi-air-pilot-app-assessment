@@ -96,36 +96,50 @@ watch(
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 2px;
-  background: var(--color-surface-alt);
+  padding: 3px;
+  background: var(--color-track-bg);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-pill);
   width: 100%;
+
+  @media (min-width: 640px) {
+    width: auto;
+    min-width: 248px;
+  }
 
   &__option {
     position: relative;
     z-index: 1;
     flex: 1;
-    padding: var(--space-2) var(--space-3);
+    min-height: 44px;
+    padding: 6px var(--space-3);
     background: transparent;
     border: 0;
     border-radius: var(--radius-pill);
     color: var(--color-text-secondary);
     font-family: var(--font-sans);
-    font-size: var(--fs-base-sm);
+    font-size: var(--fs-sm);
     font-weight: var(--fw-semibold);
+    font-variant-numeric: tabular-nums;
     cursor: pointer;
     transition: color var(--tabs-dur) var(--tabs-ease);
+
+    @media (min-width: 640px) {
+      min-height: 38px;
+    }
 
     &:hover:not(.range-toggle-group__option--active) {
       color: var(--color-text-primary);
     }
 
     &--active {
-      color: var(--color-red);
+      color: var(--color-pill-active-fg);
+      font-weight: var(--fw-bold);
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
     }
   }
@@ -151,16 +165,16 @@ watch(
   pointer-events: none;
 }
 
-/* Refine-by-usage: size the pill to the toggle's track (2px inset, full
-   height, pill radius) and use the design-system surface + shadow so it
-   matches the original active-option look. */
+/* Refine-by-usage: size the pill to the toggle's track (3px inset, full
+   height, pill radius) and use the design-system surface + shadow. */
 .range-toggle-group .t-tabs-pill {
-  top: 2px;
-  bottom: 2px;
+  top: 3px;
+  bottom: 3px;
   height: auto;
   border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  box-shadow: var(--shadow-xs);
+  background: var(--color-pill-active);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-sm);
 }
 
 @media (prefers-reduced-motion: reduce) {

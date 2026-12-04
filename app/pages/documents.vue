@@ -22,6 +22,34 @@ const { filtered, counts } = useDocumentFilter(
   activeFilter,
 )
 
+function cleanDocumentTitle(label: string): string {
+  return label
+    .replace(/\s+Exp\.\s*Date$/i, '')
+    .replace(/\s+Date$/i, '')
+    .trim()
+}
+
+const URGENCY_RANK: Record<'expired' | 'soon' | 'safe', number> = {
+  expired: 0,
+  soon: 1,
+  safe: 2,
+}
+const sortedFiltered = computed(() =>
+  [...filtered.value]
+    .sort(
+      (a, b) => URGENCY_RANK[a.status] - URGENCY_RANK[b.status] || a.expiryDate.localeCompare(b.expiryDate),
+    )
+    .map((doc) => ({ ...doc, label: cleanDocumentTitle(doc.label) })),
+)
+
+const summaryText = computed(() => {
+  const parts: string[] = []
+  if (counts.value.expired > 0) parts.push(`${counts.value.expired} expired`)
+  if (counts.value.soon > 0) parts.push(`${counts.value.soon} expiring soon`)
+  if (counts.value.valid > 0) parts.push(`${counts.value.valid} valid`)
+  return parts.join(' · ')
+})
+
 const FILTERS: Array<{ key: DocumentFilterKey; label: string }> = [
   { key: 'all', label: 'All' },
   { key: 'valid', label: 'Valid' },
@@ -38,9 +66,12 @@ function back() {
   <div class="documents-page">
     <header class="documents-page__header">
       <button type="button" class="documents-page__back" aria-label="Back to More" @click="back">
-        <Icon name="chevron-left" :size="22" />
+        <Icon name="chevron-left" :size="22" class="documents-page__back-icon" />
       </button>
-      <h1 class="documents-page__title">Documents</h1>
+      <div class="documents-page__heading">
+        <h1 class="documents-page__title">Documents</h1>
+        <span v-if="summaryText" class="documents-page__subtitle">{{ summaryText }}</span>
+      </div>
     </header>
 
     <div class="documents-page__chips" role="group" aria-label="Document status filter">
@@ -59,11 +90,11 @@ function back() {
     </div>
 
     <MyDocumentsList
-      v-if="filtered.length > 0"
-      :documents="filtered"
+      v-if="sortedFiltered.length > 0"
+      :documents="sortedFiltered"
       :today="documentsStore.today"
       :warning-days="documentsStore.warningDays"
-      title="All documents"
+      title=""
     />
     <p v-else class="documents-page__empty">No documents match this filter.</p>
   </div>
@@ -79,78 +110,112 @@ function back() {
   &__header {
     display: flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-3) 0 var(--space-1);
+    gap: var(--space-3);
+    padding: var(--space-4) 0 var(--space-1);
   }
 
   &__back {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
-    background: transparent;
-    border: 0;
+    width: 44px;
+    height: 44px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-full);
+    box-shadow: var(--shadow-xs);
     color: var(--color-text-primary);
     cursor: pointer;
+    flex-shrink: 0;
+    transition: background 0.15s ease, border-color 0.15s ease;
 
     &:hover {
       background: var(--color-surface-alt);
+      border-color: var(--color-border);
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
     }
+  }
+
+  &__back-icon {
+    transform: translateX(-1px);
+  }
+
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   &__title {
     margin: 0;
     font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
+    font-weight: var(--fw-extrabold);
+    letter-spacing: -0.02em;
     color: var(--color-text-primary);
+    line-height: 1.15;
+  }
+
+  &__subtitle {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   &__chips {
     display: flex;
-    gap: var(--space-2);
-    // One line — "Expiring soon" wraps the row at 390px and breaks the rhythm.
+    gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
     &::-webkit-scrollbar { display: none; }
-    // Give the 3px focus ring room to draw inside the scroll container.
     padding: var(--space-1);
     margin: calc(var(--space-1) * -1);
     margin-bottom: 0;
+
+    @media (min-width: 640px) {
+      gap: var(--space-2);
+    }
   }
 
   &__chip {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-1);
-    padding: var(--space-1) var(--space-3);
+    gap: 5px;
+    min-height: 44px;
+    padding: 0 12px;
     border-radius: var(--radius-pill);
     border: 1px solid var(--color-border);
     background: var(--color-surface);
     color: var(--color-text-primary);
     font-family: inherit;
-    font-size: var(--fs-base-sm);
-    font-weight: var(--fw-medium);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
     white-space: nowrap;
     cursor: pointer;
+    box-shadow: var(--shadow-xs);
     transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+
+    @media (min-width: 640px) {
+      min-height: 38px;
+      padding: 0 var(--space-4);
+      font-size: var(--fs-base-sm);
+    }
 
     &:hover {
       background: var(--color-surface-alt);
+      border-color: var(--color-text-muted);
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
     }
 
-    // Navy, not brand red — red is reserved for expired/danger semantics.
     &--active {
       background: var(--color-text-primary);
       border-color: var(--color-text-primary);
@@ -159,19 +224,20 @@ function back() {
 
     &--active:hover {
       background: var(--color-text-primary);
+      border-color: var(--color-text-primary);
     }
   }
 
-  // Count rides inline as a quiet number, not a nested pill-in-pill badge.
   &__chip-count {
     font-size: var(--fs-xs);
-    font-weight: var(--fw-semibold);
+    font-weight: var(--fw-bold);
+    font-variant-numeric: tabular-nums;
     color: var(--color-text-muted);
     line-height: 1;
 
     .documents-page__chip--active & {
       color: var(--color-surface);
-      opacity: 0.72;
+      opacity: 0.78;
     }
   }
 

@@ -35,6 +35,7 @@ let dragStartY = 0
 let dragStartBubbleX = 0
 let dragStartBubbleY = 0
 let dragMoved = false
+let suppressNextClick = false
 let pointerId: number | null = null
 
 function clampToViewport(posX: number, posY: number): { x: number; y: number } {
@@ -134,6 +135,7 @@ function onPointerUp(event: PointerEvent) {
     ;(event.currentTarget as HTMLElement).releasePointerCapture?.(pointerId)
     pointerId = null
   }
+  suppressNextClick = true
   if (!dragMoved) {
     // Tap → open the sheet.
     openSheet()
@@ -141,6 +143,16 @@ function onPointerUp(event: PointerEvent) {
     // Drag end → snap to nearest edge.
     snapToNearestEdge()
   }
+}
+
+function onButtonClick() {
+  // Pointer taps already opened via onPointerUp; keyboard Enter/Space fires
+  // click without pointer events, so open the sheet here for WCAG keyboard access.
+  if (suppressNextClick) {
+    suppressNextClick = false
+    return
+  }
+  openSheet()
 }
 
 function openSheet() {
@@ -189,7 +201,7 @@ const bubbleStyle = computed(() => ({
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
       @pointercancel="onPointerUp"
-      @click.prevent
+      @click="onButtonClick"
     >
       <Icon name="sparkles" :size="22" />
     </button>
@@ -220,34 +232,37 @@ const bubbleStyle = computed(() => ({
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 0;
-  background: var(--color-red);
-  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, var(--color-accent-fill) 0%, var(--color-accent-fill-hover) 100%);
+  color: var(--color-on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   pointer-events: auto;
   touch-action: none;
   user-select: none;
-  animation: copilot-pulse 2.4s ease-in-out infinite;
+  animation: copilot-pulse 2.8s ease-in-out infinite;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--shadow-focus), var(--shadow-md);
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--shadow-focus), var(--shadow-lg);
   }
 
   &:hover {
-    background: var(--color-red-dark);
+    transform: translateY(-1px) scale(1.03);
+    background: var(--color-accent-fill-hover);
   }
 
   &:active {
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
 
   &--snapping {
-    transition: left 0.25s ease, top 0.25s ease;
+    transition: left 0.25s ease, top 0.25s ease, transform 0.15s ease;
   }
 }
 

@@ -34,12 +34,29 @@ function onSelectDate(date: string) {
 function closeModal() {
   selectedDate.value = null
 }
+const defaultYearMonth = computed(() => schedulesStore.today.slice(0, 7))
+const isCurrentMonth = computed(() => yearMonth.value === defaultYearMonth.value)
+
+function jumpToToday() {
+  yearMonth.value = defaultYearMonth.value
+}
 </script>
 
 <template>
   <div class="schedule-page">
     <header class="schedule-page__header">
-      <h1 class="schedule-page__title">Schedule</h1>
+      <div class="schedule-page__heading">
+        <h1 class="schedule-page__title">Schedule</h1>
+        <span class="schedule-page__subtitle">Select any day to inspect duty legs</span>
+      </div>
+      <BaseButton
+        v-if="!isCurrentMonth"
+        variant="secondary"
+        size="sm"
+        @click="jumpToToday"
+      >
+        Today
+      </BaseButton>
     </header>
 
     <div class="t-skel" :class="{ 'is-revealed': !loading }">
@@ -90,14 +107,31 @@ function closeModal() {
   padding: 0 var(--space-4) var(--space-4);
 
   &__header {
-    padding: var(--space-3) 0 var(--space-1);
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--space-3);
+    padding: var(--space-4) 0 var(--space-1);
+  }
+
+  &__heading {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
   }
 
   &__title {
     margin: 0;
     font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
+    font-weight: var(--fw-extrabold);
+    letter-spacing: -0.02em;
     color: var(--color-text-primary);
+    line-height: 1.15;
+  }
+
+  &__subtitle {
+    font-size: var(--fs-sm);
+    color: var(--color-text-muted);
   }
 
   &__grid,

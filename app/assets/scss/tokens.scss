@@ -5,28 +5,30 @@
 // (--token) so consumers can use whichever fits. Keep these in sync.
 // =============================================================================
 
-// ----- Color -----
+// ----- Brand & Neutral Palette -----
 $color-navy: #0e2138;
+$color-navy-elevated: #173459;
 $color-red: #cc1a3a;
-$color-red-dark: #a3142f;
-$color-bg: #f5f6f8;
+$color-red-dark: #a6142e;
+$color-bg: #f1f4f8;
 $color-surface: #ffffff;
-$color-surface-alt: #f9fafb;
-$color-text-primary: #0e2138;
-$color-text-secondary: #5d6673;
-$color-text-muted: #667085;
-$color-border: #e5e7eb;
-$color-success: #1fbf8f;
+$color-surface-alt: #f5f7fa;
+$color-text-primary: #0c1d33;
+$color-text-secondary: #475569;
+$color-text-muted: #5c6b7e;
+$color-border: #e2e8f0;
+$color-border-subtle: #edf1f7;
+$color-success: #10b981;
 $color-warning: #f59e0b;
 $color-danger: #cc1a3a;
-$color-chart-accent: #22c5e8;
+$color-chart-accent: #173459;
 
 // ----- Radius -----
-$radius-card: 14px;
-$radius-pill: 24px;
+$radius-card: 16px;
+$radius-pill: 9999px;
 $radius-sm: 8px;
 $radius-md: 12px;
-$radius-lg: 16px;
+$radius-lg: 18px;
 $radius-full: 9999px;
 
 // ----- Spacing scale (4px base) -----
@@ -57,36 +59,69 @@ $fs-base: 14px;
 $fs-md: 16px;
 $fs-lg: 18px;
 $fs-xl: 20px;
-$fs-2xl: 22px;
+$fs-2xl: 24px;
 $fs-3xl: 28px;
 
-// ----- Subtle shadows only -----
-$shadow-xs: 0 1px 2px rgba(14, 33, 56, 0.04);
-$shadow-sm: 0 1px 3px rgba(14, 33, 56, 0.05), 0 1px 2px rgba(14, 33, 56, 0.03);
-$shadow-md: 0 4px 12px rgba(14, 33, 56, 0.06);
-$shadow-focus: 0 0 0 3px rgba(230, 55, 87, 0.18);
+// ----- Layered Elevation Shadows -----
+$shadow-xs: 0 1px 2px rgba(12, 29, 51, 0.04);
+$shadow-sm:
+  0 1px 2px rgba(12, 29, 51, 0.04),
+  0 4px 12px rgba(12, 29, 51, 0.04);
+$shadow-md:
+  0 4px 10px rgba(12, 29, 51, 0.06),
+  0 12px 28px rgba(12, 29, 51, 0.08);
+$shadow-lg:
+  0 8px 20px rgba(12, 29, 51, 0.1),
+  0 20px 44px rgba(12, 29, 51, 0.12);
+$shadow-focus: 0 0 0 2px #ffffff, 0 0 0 4px #cc1a3a;
 
 // ----- Layout -----
-$control-height-sm: 32px;
-$control-height-md: 40px;
+$control-height-sm: 34px;
+$control-height-md: 42px;
 $control-height-lg: 48px;
 
 // ----- Emitted as CSS custom properties for runtime use -----
 :root {
   --color-navy: #{$color-navy};
+  --color-navy-elevated: #{$color-navy-elevated};
   --color-red: #{$color-red};
   --color-red-dark: #{$color-red-dark};
+  --color-accent-fill: #cc1a3a;
+  --color-accent-fill-hover: #a6142e;
+  --color-on-accent: #ffffff;
+  --color-red-soft: rgba(204, 26, 58, 0.08);
+  --color-red-border: rgba(204, 26, 58, 0.22);
+
   --color-bg: #{$color-bg};
   --color-surface: #{$color-surface};
+  --color-surface-elevated: #ffffff;
   --color-surface-alt: #{$color-surface-alt};
+  --color-track-bg: #e7ecf3;
+  --color-pill-active: #ffffff;
+  --color-pill-active-fg: #cc1a3a;
+  --color-nav-bg: #ffffff;
   --color-text-primary: #{$color-text-primary};
   --color-text-secondary: #{$color-text-secondary};
   --color-text-muted: #{$color-text-muted};
   --color-border: #{$color-border};
+  --color-border-subtle: #{$color-border-subtle};
+  --color-control-border: #8594a8;
+
   --color-success: #{$color-success};
   --color-warning: #{$color-warning};
   --color-danger: #{$color-danger};
   --color-chart-accent: #{$color-chart-accent};
+  --color-ring-safe: #0a875e;
+  --color-ring-warning: #c25e00;
+  --color-ring-danger: #cc1a3a;
+  --color-switch-on: #0d8a63;
+
+  // Signature Susi Air navy hero card palette (boarding pass / crew ID)
+  --color-hero-bg: linear-gradient(145deg, #0c1d33 0%, #153154 62%, #1b3d66 100%);
+  --color-hero-border: rgba(255, 255, 255, 0.12);
+  --color-hero-fg: #ffffff;
+  --color-hero-muted: rgba(226, 232, 240, 0.78);
+  --color-hero-subtle: rgba(255, 255, 255, 0.1);
 
   --radius-sm: #{$radius-sm};
   --radius-md: #{$radius-md};
@@ -125,26 +160,48 @@ $control-height-lg: 48px;
   --shadow-xs: #{$shadow-xs};
   --shadow-sm: #{$shadow-sm};
   --shadow-md: #{$shadow-md};
-  --shadow-focus: #{$shadow-focus};
+  --shadow-lg: #{$shadow-lg};
+  --shadow-focus: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-red);
+  --shadow-focus-neutral: 0 0 0 2px rgba(23, 52, 89, 0.22);
+  --color-copilot-focus-border: #173459;
 
   --control-height-sm: #{$control-height-sm};
   --control-height-md: #{$control-height-md};
   --control-height-lg: #{$control-height-lg};
 
-  // ----- Semantic status-pair tokens (fg + tinted bg, hand-tuned for AA) -----
-  // Used by Badge, alert banners, and other status indicators. Light values
-  // match the hand-tuned AA palette that previously lived inline in Badge.vue.
-  --color-safe-fg: #0b745a;
-  --color-safe-bg: rgba(31, 191, 143, 0.12);
-  --color-soon-fg: #965e08;
-  --color-soon-bg: rgba(245, 158, 11, 0.14);
-  --color-expired-bg: rgba(204, 26, 58, 0.08);
+  // ----- Semantic status-pair tokens (fg + tinted bg + border, WCAG AA) -----
+  --color-info-fg: #0c6b85;
+  --color-info-bg: rgba(14, 165, 233, 0.08);
+  --color-info-border: rgba(14, 165, 233, 0.22);
 
-  // ----- Overlay tint tokens (hover states, skeleton shimmer) -----
-  // Replaces literal `rgba(14, 33, 56, ...)` so dark mode can flip them to a
-  // white tint. Light value is the navy at low alpha; dark overrides below.
-  --color-overlay: rgba(14, 33, 56, 0.06);
-  --color-overlay-strong: rgba(14, 33, 56, 0.1);
+  --color-safe-fg: #0a6e54;
+  --color-safe-bg: rgba(16, 185, 129, 0.11);
+  --color-safe-border: rgba(16, 185, 129, 0.24);
+
+  --color-soon-fg: #925406;
+  --color-soon-bg: rgba(245, 158, 11, 0.13);
+  --color-soon-border: rgba(245, 158, 11, 0.28);
+
+  --color-expired-fg: #b91634;
+  --color-expired-bg: rgba(204, 26, 58, 0.09);
+  --color-expired-border: rgba(204, 26, 58, 0.24);
+
+  // ----- Surface / track / overlay tokens -----
+  --color-ring-track: rgba(12, 29, 51, 0.09);
+  --color-overlay: rgba(12, 29, 51, 0.045);
+  --color-overlay-strong: rgba(12, 29, 51, 0.09);
+  --color-backdrop: rgba(8, 18, 31, 0.54);
+
+  --color-limit-warning-bg: rgba(245, 158, 11, 0.13);
+  --color-limit-warning-border: rgba(245, 158, 11, 0.28);
+  --color-limit-danger-bg: rgba(204, 26, 58, 0.09);
+  --color-limit-danger-border: rgba(204, 26, 58, 0.24);
+  --color-sheet-chrome: #ffffff;
+  --color-sheet-body: #f1f4f8;
+  --color-cal-count-bg: #173459;
+  --color-cal-count-border: transparent;
+  --color-dot-inactive: #7c8ea4;
+  --shadow-nav-bottom: 0 -4px 18px rgba(12, 29, 51, 0.08);
 
   --brand-logo-light-display: block;
   --brand-logo-dark-display: none;
@@ -152,53 +209,103 @@ $control-height-lg: 48px;
 
 // =============================================================================
 // Dark theme — applied via [data-theme="dark"] on <html>.
-// The pre-paint head script in nuxt.config.ts sets this attribute before
-// first paint from localStorage['susi:theme'] to avoid a white flash.
-//
-// Palette goals:
-//   - Surfaces are dark navy (not pure black) — keeps brand recognition.
-//   - Text tiers preserve the same relative hierarchy as light (primary >
-//     secondary > muted) at WCAG AA (≥4.5:1 body, ≥3:1 UI).
-//   - Brand accents (red, success, warning) are brightened so they read at AA
-//     on the dark surface.
+// Cockpit night-flight ergonomics:
+//   - Deep maritime navy canvas + distinctly elevated instrument surfaces.
+//   - Separate fill crimson (--color-accent-fill: #d42042, 4.82:1 with white)
+//     from readable text/icon crimson (--color-red: #ff6b81, 5.9:1 on dark
+//     surface) so buttons stay true Susi Air red while passing WCAG AA.
+//   - Muted text raised to #8499b5 (5.6:1 on surface) for full AA compliance.
 // =============================================================================
 [data-theme='dark'] {
   --color-navy: #f1f5f9;
-  --color-red: #f87171;
-  --color-red-dark: #ef4444;
-  --color-bg: #0b1626;
-  --color-surface: #16243a;
-  --color-surface-alt: #1f3047;
+  --color-navy-elevated: #cbd5e1;
+  --color-red: #ff6b81;
+  --color-red-dark: #ff8597;
+  --color-accent-fill: #d42042;
+  --color-accent-fill-hover: #b81937;
+  --color-on-accent: #ffffff;
+  --color-red-soft: rgba(255, 107, 129, 0.14);
+  --color-red-border: rgba(255, 107, 129, 0.3);
+
+  --color-bg: #08121f;
+  --color-surface: #112036;
+  --color-surface-elevated: #172a45;
+  --color-surface-alt: #182b46;
+  --color-track-bg: #0b1626;
+  --color-pill-active: #213859;
+  --color-pill-active-fg: #ff8597;
+  --color-nav-bg: #0e1b2e;
   --color-text-primary: #f1f5f9;
-  --color-text-secondary: #94a3b8;
-  --color-text-muted: #64748b;
-  --color-border: #2a3b54;
+  --color-text-secondary: #a8b9cf;
+  --color-text-muted: #8499b5;
+  --color-border: #243957;
+  --color-border-subtle: #1c2f4a;
+  --color-control-border: #5a7496;
+
   --color-success: #2dd4bf;
   --color-warning: #fbbf24;
-  --color-danger: #f87171;
+  --color-danger: #ff6b81;
   --color-chart-accent: #38d9f5;
+  --color-ring-safe: #2dd4bf;
+  --color-ring-warning: #fbbf24;
+  --color-ring-danger: #ff6b81;
+  --color-switch-on: #0d8a63;
 
-  // Darker, longer shadows read better on dark surfaces.
-  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-focus: 0 0 0 3px rgba(248, 113, 113, 0.32);
+  --color-hero-bg: linear-gradient(145deg, #132844 0%, #1a385e 60%, #214573 100%);
+  --color-hero-border: rgba(148, 163, 184, 0.22);
+  --color-hero-fg: #f8fafc;
+  --color-hero-muted: rgba(226, 232, 240, 0.8);
+  --color-hero-subtle: rgba(255, 255, 255, 0.08);
 
-  // Status pairs — brightened fg + tinted bg, both AA on dark surface.
-  --color-safe-fg: #2dd4bf;
-  --color-safe-bg: rgba(45, 212, 191, 0.16);
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.32);
+  --shadow-sm:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+  --shadow-md:
+    0 6px 16px rgba(0, 0, 0, 0.44),
+    0 16px 36px rgba(0, 0, 0, 0.36);
+  --shadow-lg:
+    0 12px 28px rgba(0, 0, 0, 0.56),
+    0 24px 48px rgba(0, 0, 0, 0.44);
+  --shadow-focus: 0 0 0 2px var(--color-surface), 0 0 0 4px var(--color-red);
+  --shadow-focus-neutral: 0 0 0 2px rgba(148, 163, 184, 0.24);
+  --color-copilot-focus-border: #94a3b8;
+
+  --color-info-fg: #38d9f5;
+  --color-info-bg: rgba(56, 217, 245, 0.12);
+  --color-info-border: rgba(56, 217, 245, 0.26);
+
+  --color-safe-fg: #34d399;
+  --color-safe-bg: rgba(52, 211, 153, 0.14);
+  --color-safe-border: rgba(52, 211, 153, 0.28);
+
   --color-soon-fg: #fbbf24;
-  --color-soon-bg: rgba(251, 191, 36, 0.16);
-  --color-expired-bg: rgba(248, 113, 113, 0.16);
+  --color-soon-bg: rgba(251, 191, 36, 0.15);
+  --color-soon-border: rgba(251, 191, 36, 0.3);
 
-  // Overlay flips to a white tint — subtle lightening on dark surfaces.
+  --color-expired-fg: #ff7a8f;
+  --color-expired-bg: rgba(244, 63, 94, 0.16);
+  --color-expired-border: rgba(244, 63, 94, 0.32);
+
+  --color-ring-track: rgba(255, 255, 255, 0.11);
   --color-overlay: rgba(255, 255, 255, 0.05);
-  --color-overlay-strong: rgba(255, 255, 255, 0.08);
+  --color-overlay-strong: rgba(255, 255, 255, 0.1);
+  --color-backdrop: rgba(2, 8, 16, 0.72);
+
+  --color-limit-warning-bg: linear-gradient(180deg, rgba(251, 191, 36, 0.09) 0%, #152640 55%, #152640 100%);
+  --color-limit-warning-border: rgba(251, 191, 36, 0.44);
+  --color-limit-danger-bg: linear-gradient(180deg, rgba(244, 63, 94, 0.12) 0%, #152640 55%, #152640 100%);
+  --color-limit-danger-border: rgba(255, 107, 129, 0.46);
+  --color-sheet-chrome: #172a45;
+  --color-sheet-body: #112036;
+  --color-cal-count-bg: #274a78;
+  --color-cal-count-border: rgba(148, 163, 184, 0.34);
+  --color-dot-inactive: #557094;
+  --shadow-nav-bottom: 0 -4px 24px rgba(0, 0, 0, 0.45);
 
   --brand-logo-light-display: none;
   --brand-logo-dark-display: block;
 
-  // Re-tint the iOS status bar / chrome to match the dark shell.
   color-scheme: dark;
 }
 
@@ -216,10 +323,7 @@ body {
   background: var(--color-bg);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
-  // Safety net against horizontal scroll on 390px screens — component-level
-  // overflow (carousel, calendar cells) still works because it's set on
-  // inner elements, not body.
-  overflow-x: hidden;
+  overflow-x: clip;
   font-size: var(--fs-base);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;

@@ -21,13 +21,15 @@ const OPTIONS: Array<{
   value: ThemePreference
   label: string
   hint: string
+  icon: string
 }> = [
-  { value: 'light', label: 'Light', hint: 'Always light' },
-  { value: 'dark', label: 'Dark', hint: 'Always dark' },
+  { value: 'light', label: 'Light', hint: 'Always light', icon: 'sun' },
+  { value: 'dark', label: 'Dark', hint: 'Always dark', icon: 'moon' },
   {
     value: 'system',
     label: 'System',
     hint: 'Follow OS preference',
+    icon: 'monitor',
   },
 ]
 
@@ -52,6 +54,9 @@ function close() {
           :aria-checked="preference === opt.value ? 'true' : 'false'"
           @click="select(opt.value)"
         >
+          <span class="appearance-sheet__icon" aria-hidden="true">
+            <Icon :name="opt.icon" :size="18" decorative />
+          </span>
           <span class="appearance-sheet__meta">
             <span class="appearance-sheet__label">{{ opt.label }}</span>
             <span class="appearance-sheet__hint">
@@ -63,7 +68,7 @@ function close() {
             :class="{ 'appearance-sheet__check--on': preference === opt.value }"
             aria-hidden="true"
           >
-            <Icon name="check" :size="14" />
+            <Icon name="check" :size="13" :stroke-width="2.5" decorative />
           </span>
         </button>
       </li>
@@ -79,7 +84,7 @@ function close() {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-2);
   }
 
   &__row {
@@ -87,10 +92,10 @@ function close() {
     align-items: center;
     gap: var(--space-3);
     width: 100%;
-    padding: var(--space-3) var(--space-3);
-    border: 1px solid transparent;
+    padding: var(--space-3);
+    border: 1px solid var(--color-border-subtle);
     border-radius: var(--radius-md);
-    background: transparent;
+    background: var(--color-surface);
     color: var(--color-text-primary);
     font-family: inherit;
     font-size: var(--fs-base);
@@ -104,13 +109,31 @@ function close() {
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
     }
 
     &--active {
       border-color: var(--color-red);
-      background: var(--color-surface-alt);
+      background: var(--color-red-soft);
+    }
+  }
+
+  &__icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--radius-md);
+    background: var(--color-surface-alt);
+    color: var(--color-text-secondary);
+    flex-shrink: 0;
+
+    .appearance-sheet__row--active & {
+      background: var(--color-surface);
+      color: var(--color-red);
     }
   }
 
@@ -140,7 +163,7 @@ function close() {
     width: 22px;
     height: 22px;
     border-radius: 50%;
-    color: var(--color-surface);
+    color: var(--color-on-accent);
     background: transparent;
     opacity: 0;
     transform: scale(0.8);
@@ -150,7 +173,7 @@ function close() {
     &--on {
       opacity: 1;
       transform: scale(1);
-      background: var(--color-red);
+      background: var(--color-accent-fill);
     }
   }
 }

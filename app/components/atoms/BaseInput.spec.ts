@@ -52,4 +52,14 @@ describe('BaseInput', () => {
     const wrapper = mount(BaseInput, { props: { disabled: true } })
     expect(wrapper.find('input').attributes('disabled')).toBeDefined()
   })
+
+  it('wires aria-invalid, aria-describedby, and role="alert" for error state', () => {
+    const wrapper = mount(BaseInput, { props: { id: 'pilot-id', error: 'Required' } })
+    const input = wrapper.find('input')
+    const err = wrapper.find('.base-input__error')
+    expect(input.attributes('aria-invalid')).toBe('true')
+    expect(input.attributes('aria-describedby')).toBe('pilot-id-error')
+    expect(err.attributes('id')).toBe('pilot-id-error')
+    expect(err.attributes('role')).toBe('alert')
+  })
 })

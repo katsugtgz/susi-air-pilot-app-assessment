@@ -74,11 +74,34 @@ onUnmounted(() => {
 })
 
 const remainingText = computed(() => formatHoursOrMinutes(displayRemaining.value, props.unit))
-const limitText = computed(() => formatHours(props.limit, props.unit))
+const limitText = computed(() => {
+  const rounded = roundHours(props.limit)
+  if (rounded >= 1000) {
+    return `${rounded.toLocaleString('en-US', { maximumFractionDigits: 1 })}${props.unit}`
+  }
+  return formatHours(props.limit, props.unit)
+})
+
+function formatRingValue(n: number): string {
+  const rounded = roundHours(n)
+  return rounded.toLocaleString('en-US', {
+    maximumFractionDigits: 1,
+  })
+}
 </script>
 
 <template>
   <div class="limit-card" :class="`limit-card--${state}`">
+    <div class="limit-card__status-slot">
+      <span v-if="state !== 'safe'" class="limit-card__status">
+        <Icon
+          :name="state === 'danger' ? 'alert-octagon' : 'alert-triangle'"
+          :size="11"
+          decorative
+        />
+        <span>{{ state === 'danger' ? 'At limit' : 'Near limit' }}</span>
+      </span>
+    </div>
     <ProgressRing
       :value="value"
       :max="limit"
@@ -86,7 +109,7 @@ const limitText = computed(() => formatHours(props.limit, props.unit))
       :label="label"
       :warning-threshold="warningThreshold"
       :danger-threshold="dangerThreshold"
-      :format-value="(n: number) => String(roundHours(n))"
+      :format-value="formatRingValue"
     />
     <div class="limit-card__meta">
       <span class="limit-card__remaining">
@@ -100,22 +123,59 @@ const limitText = computed(() => formatHours(props.limit, props.unit))
 
 <style scoped lang="scss">
 .limit-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   gap: var(--space-2);
-  background: var(--color-surface);
-  border-radius: var(--radius-card);
-  padding: var(--space-4) var(--space-3);
-  box-shadow: var(--shadow-sm);
+  background: var(--color-surface-alt);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-3) var(--space-4);
   min-width: 0;
+  transition: border-color 0.15s ease, transform 0.15s ease;
+
+  &__status-slot {
+    min-height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
 
   &--warning {
-    box-shadow: var(--shadow-sm), 0 0 0 1px rgba(245, 158, 11, 0.2);
+    background: var(--color-limit-warning-bg);
+    border-color: var(--color-limit-warning-border);
   }
 
   &--danger {
-    box-shadow: var(--shadow-sm), 0 0 0 1px rgba(230, 55, 87, 0.25);
+    background: var(--color-limit-danger-bg);
+    border-color: var(--color-limit-danger-border);
+  }
+
+  &__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 2px 7px;
+    border-radius: var(--radius-full);
+    font-size: 10px;
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+
+  &--warning &__status {
+    color: var(--color-soon-fg);
+    background: rgba(245, 158, 11, 0.14);
+    border: 1px solid var(--color-soon-border);
+  }
+
+  &--danger &__status {
+    color: var(--color-expired-fg);
+    background: rgba(204, 26, 58, 0.12);
+    border: 1px solid var(--color-expired-border);
   }
 
   &__meta {
@@ -135,16 +195,19 @@ const limitText = computed(() => formatHours(props.limit, props.unit))
     font-size: var(--fs-md);
     font-weight: var(--fw-bold);
     color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
   }
 
   &__remaining-label {
     font-size: var(--fs-xs);
     color: var(--color-text-secondary);
+    font-weight: var(--fw-medium);
   }
 
   &__limit {
     font-size: var(--fs-xs);
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
   }
 }
 </style>

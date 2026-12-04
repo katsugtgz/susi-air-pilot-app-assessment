@@ -11,6 +11,7 @@ import { useDocumentsStore } from '~/stores/documents'
 import { useNewsStore } from '~/stores/news'
 import { useFlightLegsStore } from '~/stores/flightLegs'
 import { useNotificationsStore } from '~/stores/notifications'
+import { formatDateGB } from '~/utils/dates'
 import type { ActionItem } from '~/composables/useOpsBriefing'
 import type { Schedule } from '~/types'
 
@@ -25,7 +26,7 @@ const flightLegsStore = useFlightLegsStore()
 const notificationsStore = useNotificationsStore()
 
 function onLogout() {
-  // No real auth — just return to the sign-in screen.
+  useSessionStore().signOut()
   navigateTo('/')
 }
 
@@ -66,14 +67,56 @@ const flightData = computed(() => {
   if (duty.kind !== 'ready') {
     return { departure: '—', arrival: schedulesStore.nextUpcomingSchedule?.base_name ?? '—' }
   }
+  const firstLeg = flightLegsStore.legsByDate[duty.dutyDate]?.[0]
   return {
     departure: duty.departureCode,
     arrival: duty.arrivalCode,
     flightNumber: duty.flightNumber,
     std: duty.std,
     sta: duty.sta,
+    legCount: duty.legCount,
+    aircraft: firstLeg?.aircraft,
   }
 })
+
+function cleanDocumentTitle(label: string): string {
+  return label
+    .replace(/\s+Exp\.\s*Date$/i, '')
+    .replace(/\s+Date$/i, '')
+    .trim()
+}
+
+// Sort Home documents by compliance urgency (expired -> soon -> safe) and
+// normalize titles for clean single-line scannability while keeping
+// MyDocumentsList itself order- and label-preserving for unit specs.
+const URGENCY_RANK: Record<'expired' | 'soon' | 'safe', number> = {
+  expired: 0,
+  soon: 1,
+  safe: 2,
+}
+const sortedDocuments = computed(() =>
+  [...documentsStore.documents]
+    .sort((a, b) => {
+      const aStatus = computeDocumentExpiry({
+        expiryDate: a.expiryDate,
+        today: documentsStore.today,
+        warningDays: documentsStore.warningDays,
+      }).status
+      const bStatus = computeDocumentExpiry({
+        expiryDate: b.expiryDate,
+        today: documentsStore.today,
+        warningDays: documentsStore.warningDays,
+      }).status
+      return URGENCY_RANK[aStatus] - URGENCY_RANK[bStatus] || a.expiryDate.localeCompare(b.expiryDate)
+    })
+    .map((doc) => ({ ...doc, label: cleanDocumentTitle(doc.label) })),
+)
+
+const scheduleSnapshotShort = computed(() => {
+  const formatted = formatDateGB(schedulesStore.today)
+  return formatted.replace(/\s+\d{4}$/, '')
+})
+const docsSnapshotFormatted = computed(() => formatDateGB(FLIGHT_HOURS_TODAY))
 
 function onActionNavigate(payload: { item: ActionItem; to: string }) {
   if (payload.item.kind === 'next-duty') {
@@ -96,20 +139,26 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
       :pilot-id="pilotStore.pilotId"
       :total-flight-hours="pilotStore.totalFlightHours"
       :notifications="notifications"
+      hide-top-bar-on-desktop
       @mark-read="notificationsStore.markRead"
       @mark-all-read="onMarkAllRead"
       @logout="onLogout"
     />
 
-    <p class="home-page__snapshot" role="status">
-      Demo snapshot · Schedule {{ schedulesStore.today }} · Docs &amp; hours {{ FLIGHT_HOURS_TODAY }}
-    </p>
+    <div class="home-page__snapshot-bar">
+      <p class="home-page__snapshot" role="status">
+        <span class="home-page__snapshot-dot" aria-hidden="true" />
+        <span class="home-page__snapshot-text">
+          Snapshot · Roster <span class="home-page__snapshot-date">{{ scheduleSnapshotShort }}</span> · FDTL &amp; Docs <span class="home-page__snapshot-date">{{ docsSnapshotFormatted }}</span>
+        </span>
+      </p>
+    </div>
 
     <section class="home-page__operations">
-      <div class="t-skel" :class="{ 'is-revealed': !loading }">
-        <div class="t-skel-skeleton is-pulsing">
+      <div class="t-skel home-page__duty-wrap" :class="{ 'is-revealed': !loading }">
+        <div class="t-skel-skeleton is-pulsing" :aria-hidden="!loading ? 'true' : undefined">
           <div class="home-page__skeleton-card">
-            <Skeleton variant="rect" :height="140" />
+            <Skeleton variant="rect" :height="240" />
           </div>
         </div>
         <div class="t-skel-content">
@@ -121,6 +170,8 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
             :departure-time="flightData.std"
             :arrival-time="flightData.sta"
             :flight-number="flightData.flightNumber"
+            :aircraft="flightData.aircraft"
+            :leg-count="flightData.legCount"
             actionable
             @select="onFlightSelect"
           />
@@ -132,43 +183,48 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
 
     <section class="home-page__section">
       <div class="t-skel" :class="{ 'is-revealed': !loading }">
-        <div class="t-skel-skeleton is-pulsing">
-          <h2 class="home-page__skeleton-title"><Skeleton variant="text" :width="120" :height="18" /></h2>
+        <div class="t-skel-skeleton is-pulsing" :aria-hidden="!loading ? 'true' : undefined">
+          <HoursSkeleton />
+        </div>
+        <div class="t-skel-content">
+          <HoursToLimitSection
+            :flight-hours="flightHoursStore.flightHours"
+            :limits="flightHoursStore.limits"
+            :chart-bounds="flightHoursStore.chartBounds"
+            :today="FLIGHT_HOURS_TODAY"
+          />
+        </div>
+      </div>
+    </section>
+
+    <section class="home-page__section">
+      <MyDocumentsList
+        :documents="sortedDocuments"
+        :today="documentsStore.today"
+        :warning-days="documentsStore.warningDays"
+      >
+        <template #action>
+          <NuxtLink to="/documents" class="home-page__view-all">
+            <span>View all</span>
+            <Icon name="arrow-right" :size="14" decorative />
+          </NuxtLink>
+        </template>
+      </MyDocumentsList>
+    </section>
+
+    <section class="home-page__section">
+      <div class="t-skel" :class="{ 'is-revealed': !loading }">
+        <div class="t-skel-skeleton is-pulsing" :aria-hidden="!loading ? 'true' : undefined">
+          <div class="home-page__skeleton-title"><Skeleton variant="text" :width="120" :height="18" /></div>
           <div class="home-page__skeleton-news">
-            <Skeleton variant="rect" :height="220" radius="14" />
-            <Skeleton variant="rect" :height="220" radius="14" />
+            <Skeleton variant="rect" :height="220" radius="16" />
+            <Skeleton variant="rect" :height="220" radius="16" />
           </div>
         </div>
         <div class="t-skel-content">
           <LatestNewsCarousel :items="newsStore.items" />
         </div>
       </div>
-    </section>
-
-    <section class="home-page__section">
-      <Transition name="chart-crossfade" mode="out-in">
-        <HoursSkeleton v-if="loading" key="skeleton" />
-        <LazyHoursToLimitSection
-          v-else
-          key="content"
-          :flight-hours="flightHoursStore.flightHours"
-          :limits="flightHoursStore.limits"
-          :chart-bounds="flightHoursStore.chartBounds"
-          :today="FLIGHT_HOURS_TODAY"
-        >
-          <template #fallback>
-            <HoursSkeleton />
-          </template>
-        </LazyHoursToLimitSection>
-      </Transition>
-    </section>
-
-    <section class="home-page__section">
-      <MyDocumentsList
-        :documents="documentsStore.documents"
-        :today="documentsStore.today"
-        :warning-days="documentsStore.warningDays"
-      />
     </section>
 
     <DutyDetailSheet
@@ -185,20 +241,86 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
 .home-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  gap: var(--space-5);
   padding: 0 var(--space-4);
+
+  &__snapshot-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    margin-top: calc(-1 * var(--space-2));
+  }
 
   &__snapshot {
     margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--radius-full);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
     font-size: var(--fs-xs);
+    font-weight: var(--fw-medium);
+    line-height: 1.35;
     color: var(--color-text-muted);
-    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  &__view-all {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    min-height: 44px;
+    margin: -10px -8px;
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
+    color: var(--color-red);
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: var(--radius-sm);
+    transition: background 0.15s ease;
+
+    &:hover {
+      background: var(--color-red-soft);
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--shadow-focus);
+    }
+  }
+
+  &__snapshot-date {
+    white-space: nowrap;
+    font-weight: var(--fw-semibold);
+    color: var(--color-text-secondary);
+  }
+
+  &__snapshot-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-text-muted);
+    flex-shrink: 0;
   }
 
   &__operations {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: var(--space-4);
+  }
+
+  &__duty-wrap {
+    .t-skel-content {
+      display: flex;
+      flex-direction: column;
+    }
   }
 
   &__section {
@@ -213,7 +335,7 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
   }
 
   &__skeleton-title {
-    margin: 0 0 var(--space-3) var(--space-2);
+    margin: 0 0 var(--space-3);
   }
 
   &__skeleton-news {
@@ -225,24 +347,9 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
 
 @media (min-width: 768px) {
   .home-page__operations {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
     align-items: start;
-  }
-}
-
-.chart-crossfade-enter-active,
-.chart-crossfade-leave-active {
-  transition: opacity var(--reveal-dur) var(--reveal-ease);
-}
-.chart-crossfade-enter-from,
-.chart-crossfade-leave-to {
-  opacity: 0;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chart-crossfade-enter-active,
-  .chart-crossfade-leave-active {
-    transition: none;
+    gap: var(--space-5);
   }
 }
 </style>

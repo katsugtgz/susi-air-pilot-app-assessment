@@ -85,26 +85,40 @@ function onSubmit() {
 
 <style scoped lang="scss">
 .sign-in-form {
+  position: relative;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   width: 100%;
-  max-width: 360px;
+  max-width: 400px;
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-6) var(--space-5);
   background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
   border-radius: var(--radius-card);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #a6142e 0%, #cc1a3a 48%, #ff6b81 100%);
+  }
 
   &__header {
     text-align: center;
-    margin-bottom: var(--space-2);
+    margin-bottom: var(--space-1);
   }
 
   &__title {
     margin: 0;
     font-size: var(--fs-2xl);
-    font-weight: var(--fw-bold);
+    font-weight: var(--fw-extrabold);
+    letter-spacing: -0.02em;
     color: var(--color-text-primary);
   }
 
@@ -117,39 +131,48 @@ function onSubmit() {
   &__error {
     margin: 0;
     padding: var(--space-2) var(--space-3);
-    background: rgba(230, 55, 87, 0.08);
-    color: var(--color-danger);
+    background: var(--color-expired-bg);
+    border: 1px solid var(--color-expired-border);
+    color: var(--color-expired-fg);
     font-size: var(--fs-base-sm);
+    font-weight: var(--fw-medium);
     border-radius: var(--radius-sm);
   }
 
   &__demo-fill {
-    margin: var(--space-3) auto 0;
-    display: block;
-    background: transparent;
-    border: 0;
-    padding: var(--space-1) var(--space-3);
+    margin: var(--space-1) auto 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-control-border);
+    padding: 8px var(--space-4);
     border-radius: var(--radius-pill);
     color: var(--color-text-secondary);
     font-family: inherit;
-    font-size: var(--fs-base-sm);
-    font-weight: var(--fw-medium);
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-semibold);
     cursor: pointer;
-    transition: background 0.15s ease, color 0.15s ease;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
 
     &:hover {
       background: var(--color-overlay);
+      border-color: var(--color-text-secondary);
       color: var(--color-text-primary);
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
     }
   }
 
   &__help {
-    margin: var(--space-2) 0 0;
+    margin: var(--space-1) 0 0;
+    padding-top: var(--space-3);
+    border-top: 1px solid var(--color-border-subtle);
     text-align: center;
     font-size: var(--fs-base-sm);
     color: var(--color-text-secondary);
@@ -158,14 +181,23 @@ function onSubmit() {
   &__help-link {
     background: transparent;
     border: 0;
-    padding: 0 0 0 var(--space-1);
+    padding: 8px var(--space-2);
+    margin: -6px 0;
+    border-radius: var(--radius-sm);
     color: var(--color-red);
     font-weight: var(--fw-semibold);
     cursor: pointer;
     text-decoration: underline;
+    text-underline-offset: 2px;
 
     &:hover {
       color: var(--color-red-dark);
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--shadow-focus);
     }
   }
 }

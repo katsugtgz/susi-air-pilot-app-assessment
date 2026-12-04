@@ -165,21 +165,23 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
           tabindex="-1"
           :style="height ? { height } : undefined"
         >
-          <span v-if="!hideHandle" class="bottom-sheet__handle" aria-hidden="true" />
+          <div v-if="!hideHandle || title || $slots.header" class="bottom-sheet__top">
+            <span v-if="!hideHandle" class="bottom-sheet__handle" aria-hidden="true" />
 
-          <header v-if="title || $slots.header" class="bottom-sheet__header">
-            <slot name="header">
-              <h2 id="bottom-sheet-title" class="bottom-sheet__title">{{ title }}</h2>
-              <button
-                type="button"
-                class="bottom-sheet__close"
-                aria-label="Close"
-                @click="close"
-              >
-                <Icon name="x" :size="18" decorative />
-              </button>
-            </slot>
-          </header>
+            <header v-if="title || $slots.header" class="bottom-sheet__header">
+              <slot name="header">
+                <h2 id="bottom-sheet-title" class="bottom-sheet__title">{{ title }}</h2>
+                <button
+                  type="button"
+                  class="bottom-sheet__close"
+                  aria-label="Close"
+                  @click="close"
+                >
+                  <Icon name="x" :size="18" decorative />
+                </button>
+              </slot>
+            </header>
+          </div>
 
           <div class="bottom-sheet__body" :class="{ 'bottom-sheet__body--unpadded': unpadded }">
             <slot />
@@ -199,38 +201,65 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
   &__backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(14, 33, 56, 0.45);
+    background: var(--color-backdrop);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
     display: flex;
     align-items: flex-end;
     justify-content: center;
     z-index: 200;
-    padding: 0 var(--space-3);
-    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    padding: var(--space-3) 0 0;
+
+    @media (min-width: 640px) {
+      align-items: center;
+      padding: var(--space-6);
+    }
   }
 
   width: 100%;
-  max-width: 560px;
-  max-height: 90dvh;
-  background: var(--color-bg);
-  border-radius: var(--radius-card) var(--radius-card) 0 0;
-  box-shadow: var(--shadow-md);
+  max-width: 540px;
+  max-height: 88dvh;
+  background: var(--color-surface);
+  border-top: 1px solid var(--color-border);
+  border-inline: 0;
+  border-bottom: 0;
+  border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+  box-shadow: var(--shadow-lg);
   display: flex;
   flex-direction: column;
   overflow: hidden;
   outline: none;
 
+  @media (min-width: 640px) {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    max-height: 84dvh;
+  }
+
   &:focus-visible {
+    outline: 2px solid transparent;
     box-shadow: var(--shadow-focus);
+  }
+
+  &__top {
+    background: var(--color-sheet-chrome);
+    border-bottom: 1px solid var(--color-border-subtle);
+    flex-shrink: 0;
   }
 
   &__handle {
     display: block;
-    width: 40px;
+    width: 36px;
     height: 4px;
-    margin: var(--space-2) auto var(--space-1);
-    background: var(--color-border);
+    margin: var(--space-2) auto 0;
+    background: var(--color-control-border);
+    opacity: 0.55;
     border-radius: var(--radius-full);
     flex-shrink: 0;
+
+    @media (min-width: 640px) {
+      display: none;
+    }
   }
 
   &__header {
@@ -238,9 +267,8 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-2) var(--space-4) var(--space-3);
-    background: var(--color-surface);
-    border-bottom: 1px solid var(--color-border);
+    padding: var(--space-3) var(--space-4);
+    background: transparent;
     flex-shrink: 0;
   }
 
@@ -248,6 +276,7 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
     margin: 0;
     font-size: var(--fs-md);
     font-weight: var(--fw-bold);
+    letter-spacing: -0.01em;
     color: var(--color-text-primary);
   }
 
@@ -255,22 +284,25 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
-    background: transparent;
-    border: 0;
+    width: 44px;
+    height: 44px;
+    margin: -4px -6px -4px 0;
+    background: var(--color-surface-alt);
+    border: 1px solid var(--color-border-subtle);
     border-radius: 50%;
     color: var(--color-text-secondary);
     cursor: pointer;
     flex-shrink: 0;
+    transition: background 0.15s ease, color 0.15s ease;
 
     &:hover {
-      background: var(--color-surface-alt);
+      background: var(--color-overlay);
       color: var(--color-text-primary);
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
     }
   }
@@ -279,7 +311,7 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
     flex: 1;
     overflow-y: auto;
     padding: var(--space-4);
-    background: var(--color-bg);
+    background: var(--color-sheet-body);
     -webkit-overflow-scrolling: touch;
 
     &--unpadded {
@@ -291,7 +323,7 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
     flex-shrink: 0;
     padding: var(--space-3) var(--space-4);
     padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
-    background: var(--color-surface);
+    background: var(--color-sheet-chrome);
     border-top: 1px solid var(--color-border);
   }
 }

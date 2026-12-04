@@ -22,8 +22,9 @@ withDefaults(defineProps<Props>(), {
 
 <template>
   <section class="my-documents-list">
-    <header class="my-documents-list__header">
-      <h2 class="my-documents-list__title">{{ title }}</h2>
+    <header v-if="title || $slots.action" class="my-documents-list__header">
+      <h2 v-if="title" class="my-documents-list__title">{{ title }}</h2>
+      <slot name="action" />
     </header>
     <ul class="my-documents-list__items">
       <DocumentListItem
@@ -42,16 +43,19 @@ withDefaults(defineProps<Props>(), {
 .my-documents-list {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
+  gap: var(--space-3);
 
   &__header {
-    padding: 0 var(--space-2);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
   }
 
   &__title {
     margin: 0;
     font-size: var(--fs-lg);
     font-weight: var(--fw-bold);
+    letter-spacing: -0.015em;
     color: var(--color-text-primary);
   }
 
@@ -61,6 +65,33 @@ withDefaults(defineProps<Props>(), {
     padding: 0;
     display: flex;
     flex-direction: column;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+
+    @media (min-width: 1024px) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-3);
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+
+      :deep(.document-list-item) {
+        background: var(--color-surface);
+        border: 1px solid var(--color-border-subtle);
+        border-radius: var(--radius-card);
+        box-shadow: var(--shadow-xs);
+      }
+
+      :deep(.document-list-item:last-child) {
+        border-bottom: 1px solid var(--color-border-subtle);
+      }
+    }
   }
 }
 </style>

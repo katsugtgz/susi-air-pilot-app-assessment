@@ -41,7 +41,7 @@ const emit = defineEmits<{ (e: 'dismiss'): void }>()
   line-height: 1.4;
 
   &--selected {
-    background: rgba(230, 55, 87, 0.08);
+    background: var(--color-red-soft);
     border-color: var(--color-red);
     color: var(--color-red);
   }
@@ -50,8 +50,8 @@ const emit = defineEmits<{ (e: 'dismiss'): void }>()
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 16px;
-    height: 16px;
+    width: 18px;
+    height: 18px;
     padding: 0;
     background: transparent;
     border: 0;
@@ -62,8 +62,14 @@ const emit = defineEmits<{ (e: 'dismiss'): void }>()
     cursor: pointer;
 
     &:hover {
-      background: rgba(14, 33, 56, 0.08);
+      background: var(--color-overlay-strong);
       color: var(--color-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--shadow-focus);
     }
   }
 }

@@ -70,9 +70,11 @@ describe('CalendarDay — modifiers', () => {
     expect(wrapper.classes()).toContain('calendar-day--out')
   })
 
-  it('applies today modifier', () => {
-    const wrapper = mount(CalendarDay, { props: { dayNumber: 31, isToday: true } })
+  it('applies today modifier and aria-current="date"', () => {
+    const wrapper = mount(CalendarDay, { props: { date: '2026-05-15', dayNumber: 15, isToday: true } })
     expect(wrapper.classes()).toContain('calendar-day--today')
+    expect(wrapper.attributes('aria-current')).toBe('date')
+    expect(wrapper.attributes('aria-label')).toContain('today')
   })
 
   it('shows the base name when provided', () => {
