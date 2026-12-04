@@ -146,13 +146,6 @@ const ariaLabel = computed(() => {
     box-shadow: var(--shadow-xs);
   }
 
-  &:focus-visible {
-    outline: 2px solid transparent;
-    outline-offset: 2px;
-    box-shadow: var(--shadow-focus);
-    z-index: 1;
-  }
-
   &:active:not(.calendar-day--out) {
     transform: scale(0.97);
   }
@@ -166,6 +159,11 @@ const ariaLabel = computed(() => {
       background: color-mix(in srgb, var(--day-color) 21%, var(--color-surface));
       border-color: color-mix(in srgb, var(--day-color) 56%, var(--color-border-subtle));
     }
+  }
+
+  &--empty:not(.calendar-day--out) {
+    background: var(--color-surface-alt);
+    border-color: transparent;
   }
 
   &--out {
@@ -186,14 +184,22 @@ const ariaLabel = computed(() => {
     }
   }
 
-  &--empty {
-    background: var(--color-surface-alt);
-    border-color: transparent;
-  }
-
   &.calendar-day--today {
     border-color: var(--color-text-primary);
     box-shadow: inset 0 0 0 1px var(--color-text-primary);
+  }
+
+  &:focus-visible,
+  &:focus-visible:hover {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+    box-shadow: var(--shadow-focus);
+    z-index: 1;
+  }
+
+  &.calendar-day--today:focus-visible,
+  &.calendar-day--today:focus-visible:hover {
+    box-shadow: inset 0 0 0 1px var(--color-text-primary), var(--shadow-focus);
   }
 
   &__top {
@@ -257,8 +263,8 @@ const ariaLabel = computed(() => {
     width: 14px;
     height: 14px;
     border-radius: 50%;
-    background: #0d8a63;
-    color: #ffffff;
+    background: var(--color-switch-on);
+    color: var(--color-on-accent);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -277,7 +283,7 @@ const ariaLabel = computed(() => {
     border-radius: var(--radius-full);
     background: var(--color-cal-count-bg);
     border: 1px solid var(--color-cal-count-border);
-    color: #ffffff;
+    color: var(--color-on-accent);
     font-size: 9.5px;
     font-weight: var(--fw-bold);
     font-variant-numeric: tabular-nums;

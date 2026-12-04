@@ -107,6 +107,10 @@ function onClick(event: MouseEvent) {
       background: var(--color-accent-fill-hover);
       box-shadow: 0 4px 12px rgba(204, 26, 58, 0.28);
     }
+    &:focus-visible,
+    &:focus-visible:hover:not(.base-button--disabled):not(.base-button--loading) {
+      box-shadow: var(--shadow-focus);
+    }
   }
 
   &--secondary {

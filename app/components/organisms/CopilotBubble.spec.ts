@@ -165,13 +165,46 @@ describe('CopilotBubble', () => {
     expect(document.querySelector('.copilot-sheet')).toBeNull()
   })
 
-  it('opens the sheet via keyboard click (Enter/Space without pointer events)', async () => {
+  it('opens the sheet on click without preceding pointer events (e.g. keyboard activation)', async () => {
     const wrapper = mount(CopilotBubble, { attachTo: document.body })
     await flushPromises()
     const btn = document.querySelector('.copilot-bubble') as HTMLButtonElement
     btn.click()
     await flushPromises()
-    expect(wrapper.emitted('open')).toBeDefined()
+    expect(wrapper.emitted('open')).toHaveLength(1)
+    expect(document.querySelector('.copilot-sheet')).not.toBeNull()
+  })
+
+  it('emits open only once when a pointer tap is followed by a synthetic click', async () => {
+    const wrapper = mount(CopilotBubble, { attachTo: document.body })
+    await flushPromises()
+    const btn = document.querySelector('.copilot-bubble') as HTMLButtonElement
+
+    btn.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100, clientY: 400, bubbles: true }))
+    btn.dispatchEvent(new PointerEvent('pointerup', { clientX: 100, clientY: 400, bubbles: true }))
+    btn.click()
+
+    await flushPromises()
+    expect(wrapper.emitted('open')).toHaveLength(1)
+    expect(document.querySelector('.copilot-sheet')).not.toBeNull()
+  })
+
+  it('recovers from pointercancel without opening or swallowing a subsequent click', async () => {
+    const wrapper = mount(CopilotBubble, { attachTo: document.body })
+    await flushPromises()
+    const btn = document.querySelector('.copilot-bubble') as HTMLButtonElement
+
+    btn.dispatchEvent(new PointerEvent('pointerdown', { clientX: 100, clientY: 400, bubbles: true }))
+    btn.dispatchEvent(
+      new PointerEvent('pointercancel', { clientX: 100, clientY: 400, bubbles: true }),
+    )
+    await flushPromises()
+    expect(wrapper.emitted('open')).toBeUndefined()
+    expect(document.querySelector('.copilot-sheet')).toBeNull()
+
+    btn.click()
+    await flushPromises()
+    expect(wrapper.emitted('open')).toHaveLength(1)
     expect(document.querySelector('.copilot-sheet')).not.toBeNull()
   })
 })

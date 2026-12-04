@@ -106,7 +106,7 @@ function onSubmit() {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #a6142e 0%, #cc1a3a 48%, #ff6b81 100%);
+    background: var(--gradient-brand-stripe);
   }
 
   &__header {

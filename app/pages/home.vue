@@ -10,8 +10,9 @@ import { useFlightHoursStore } from '~/stores/flightHours'
 import { useDocumentsStore } from '~/stores/documents'
 import { useNewsStore } from '~/stores/news'
 import { useFlightLegsStore } from '~/stores/flightLegs'
-import { useNotificationsStore } from '~/stores/notifications'
+import { useHeaderBriefing } from '~/composables/useHeaderBriefing'
 import { formatDateGB } from '~/utils/dates'
+import { sortAndPresentDocuments } from '~/utils/documentPresentation'
 import type { ActionItem } from '~/composables/useOpsBriefing'
 import type { Schedule } from '~/types'
 
@@ -23,34 +24,29 @@ const flightHoursStore = useFlightHoursStore()
 const documentsStore = useDocumentsStore()
 const newsStore = useNewsStore()
 const flightLegsStore = useFlightLegsStore()
-const notificationsStore = useNotificationsStore()
-
-function onLogout() {
-  useSessionStore().signOut()
-  navigateTo('/')
-}
 
 const loading = useLoadingDelay(200)
+const isMounted = ref(false)
+onMounted(() => {
+  isMounted.value = true
+})
 
 // Per brief §3.2, the chart's dev "today" is 2026-05-31.
 const FLIGHT_HOURS_TODAY = '2026-05-31'
 
-const briefing = useOpsBriefing(() => ({
-  schedules: schedulesStore.schedules,
-  legsByDate: flightLegsStore.legsByDate,
-  documents: documentsStore.documents,
-  scheduleToday: schedulesStore.today,
-  documentsToday: documentsStore.today,
-  documentWarningDays: documentsStore.warningDays,
-}))
+const {
+  briefing,
+  notifications,
+  markRead: onMarkRead,
+  markAllRead: onMarkAllRead,
+  logout: onLogout,
+} = useHeaderBriefing({
+  onSignedOut: () => navigateTo('/'),
+})
 
-const notifications = computed(() =>
-  notificationsStore.resolveNotifications(briefing.value.notifications),
-)
-
-function onMarkAllRead() {
-  notificationsStore.markAllRead(notifications.value.map((n) => n.id))
-}
+// Gate localStorage-backed notifications behind client mount to prevent SSR
+// hydration mismatch on mobile DashboardHeader unread badge.
+const headerNotifications = computed(() => (isMounted.value ? notifications.value : []))
 
 const selectedSchedule = ref<Schedule | null>(null)
 const detailOpen = computed(() => selectedSchedule.value !== null)
@@ -62,13 +58,27 @@ function onDetailClose() {
   selectedSchedule.value = null
 }
 
+// Match the card's schedule metadata (date, base, status, click payload) to
+// the exact duty supplying route/leg data rather than an earlier legless row.
+const upcomingDutySchedule = computed<Schedule | undefined>(() => {
+  const duty = briefing.value.nextDuty
+  if (duty.kind === 'ready') {
+    return schedulesStore.scheduleByDate.get(duty.dutyDate) ?? schedulesStore.nextUpcomingSchedule
+  }
+  return schedulesStore.nextUpcomingSchedule
+})
+
 const flightData = computed(() => {
   const duty = briefing.value.nextDuty
   if (duty.kind !== 'ready') {
-    return { departure: '—', arrival: schedulesStore.nextUpcomingSchedule?.base_name ?? '—' }
+    return {
+      departure: '—',
+      arrival: upcomingDutySchedule.value?.base_name ?? '—',
+    }
   }
   const firstLeg = flightLegsStore.legsByDate[duty.dutyDate]?.[0]
   return {
+    dutyDate: duty.dutyDate,
     departure: duty.departureCode,
     arrival: duty.arrivalCode,
     flightNumber: duty.flightNumber,
@@ -79,37 +89,11 @@ const flightData = computed(() => {
   }
 })
 
-function cleanDocumentTitle(label: string): string {
-  return label
-    .replace(/\s+Exp\.\s*Date$/i, '')
-    .replace(/\s+Date$/i, '')
-    .trim()
-}
-
 // Sort Home documents by compliance urgency (expired -> soon -> safe) and
-// normalize titles for clean single-line scannability while keeping
-// MyDocumentsList itself order- and label-preserving for unit specs.
-const URGENCY_RANK: Record<'expired' | 'soon' | 'safe', number> = {
-  expired: 0,
-  soon: 1,
-  safe: 2,
-}
+// normalize titles via shared helper while keeping MyDocumentsList order- and
+// label-preserving for unit specs.
 const sortedDocuments = computed(() =>
-  [...documentsStore.documents]
-    .sort((a, b) => {
-      const aStatus = computeDocumentExpiry({
-        expiryDate: a.expiryDate,
-        today: documentsStore.today,
-        warningDays: documentsStore.warningDays,
-      }).status
-      const bStatus = computeDocumentExpiry({
-        expiryDate: b.expiryDate,
-        today: documentsStore.today,
-        warningDays: documentsStore.warningDays,
-      }).status
-      return URGENCY_RANK[aStatus] - URGENCY_RANK[bStatus] || a.expiryDate.localeCompare(b.expiryDate)
-    })
-    .map((doc) => ({ ...doc, label: cleanDocumentTitle(doc.label) })),
+  sortAndPresentDocuments(documentsStore.documentsWithExpiry),
 )
 
 const scheduleSnapshotShort = computed(() => {
@@ -138,9 +122,9 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
       :initials="pilotStore.initials"
       :pilot-id="pilotStore.pilotId"
       :total-flight-hours="pilotStore.totalFlightHours"
-      :notifications="notifications"
+      :notifications="headerNotifications"
       hide-top-bar-on-desktop
-      @mark-read="notificationsStore.markRead"
+      @mark-read="onMarkRead"
       @mark-all-read="onMarkAllRead"
       @logout="onLogout"
     />
@@ -163,8 +147,9 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
         </div>
         <div class="t-skel-content">
           <UpcomingFlightCard
-            v-if="schedulesStore.nextUpcomingSchedule"
-            :schedule="schedulesStore.nextUpcomingSchedule"
+            v-if="upcomingDutySchedule"
+            :schedule="upcomingDutySchedule"
+            :duty-date="flightData.dutyDate"
             :departure="{ icao: flightData.departure }"
             :arrival="{ icao: flightData.arrival }"
             :departure-time="flightData.std"
@@ -187,7 +172,8 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
           <HoursSkeleton />
         </div>
         <div class="t-skel-content">
-          <HoursToLimitSection
+          <LazyHoursToLimitSection
+            v-if="!loading"
             :flight-hours="flightHoursStore.flightHours"
             :limits="flightHoursStore.limits"
             :chart-bounds="flightHoursStore.chartBounds"
@@ -265,10 +251,15 @@ function onActionNavigate(payload: { item: ActionItem; to: string }) {
     line-height: 1.35;
     color: var(--color-text-muted);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
     max-width: 100%;
+    min-width: 0;
+  }
+
+  &__snapshot-text {
+    min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &__view-all {

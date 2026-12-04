@@ -5,7 +5,7 @@
  * Uses ProgressRing as the central visual. The numeric "remaining" label
  * tweens via rAF to match the ring's 0.4s stroke-dashoffset transition.
  */
-import { formatHours, formatHoursOrMinutes, roundHours } from '~/utils/format'
+import { formatHours, formatHoursOrMinutes } from '~/utils/format'
 
 interface Props {
   label: string
@@ -74,19 +74,10 @@ onUnmounted(() => {
 })
 
 const remainingText = computed(() => formatHoursOrMinutes(displayRemaining.value, props.unit))
-const limitText = computed(() => {
-  const rounded = roundHours(props.limit)
-  if (rounded >= 1000) {
-    return `${rounded.toLocaleString('en-US', { maximumFractionDigits: 1 })}${props.unit}`
-  }
-  return formatHours(props.limit, props.unit)
-})
+const limitText = computed(() => formatHours(props.limit, props.unit))
 
 function formatRingValue(n: number): string {
-  const rounded = roundHours(n)
-  return rounded.toLocaleString('en-US', {
-    maximumFractionDigits: 1,
-  })
+  return formatHours(n, '')
 }
 </script>
 
@@ -168,13 +159,13 @@ function formatRingValue(n: number): string {
 
   &--warning &__status {
     color: var(--color-soon-fg);
-    background: rgba(245, 158, 11, 0.14);
+    background: var(--color-soon-bg);
     border: 1px solid var(--color-soon-border);
   }
 
   &--danger &__status {
     color: var(--color-expired-fg);
-    background: rgba(204, 26, 58, 0.12);
+    background: var(--color-expired-bg);
     border: 1px solid var(--color-expired-border);
   }
 

@@ -78,4 +78,21 @@ describe('ScheduleCalendarGrid', () => {
     const todayCells = wrapper.findAll('.calendar-day--today')
     expect(todayCells).toHaveLength(1)
   })
+
+  it('exposes a focusable month heading for restoring keyboard focus on Today jump', () => {
+    const wrapper = mount(ScheduleCalendarGrid, {
+      props: {
+        schedules: schedulesData.schedules,
+        legend: schedulesData.legend,
+        yearMonth: '2026-05',
+        today: TODAY,
+      },
+      attachTo: document.body,
+    })
+    const heading = wrapper.find('.schedule-calendar-grid__month')
+    expect(heading.attributes('tabindex')).toBe('-1')
+    wrapper.vm.focusMonthHeading()
+    expect(document.activeElement).toBe(heading.element)
+    wrapper.unmount()
+  })
 })

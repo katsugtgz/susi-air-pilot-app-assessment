@@ -29,14 +29,12 @@ import {
   ChevronRight,
   Sparkles,
   Send,
-  SunMoon,
   Sun,
   Moon,
   Monitor,
   Shield,
   Plus,
   ArrowRight,
-  Compass,
 } from '@lucide/vue'
 
 // The complete set of icons rendered anywhere in app + stories. Adding a new
@@ -61,14 +59,12 @@ const ICON_MAP = {
   ChevronRight,
   Sparkles,
   Send,
-  SunMoon,
   Sun,
   Moon,
   Monitor,
   Shield,
   Plus,
   ArrowRight,
-  Compass,
 } as const
 
 interface Props {

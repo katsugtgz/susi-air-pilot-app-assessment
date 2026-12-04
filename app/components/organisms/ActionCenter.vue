@@ -7,11 +7,18 @@ type ActionRoute = '/home' | '/schedule' | '/logbook' | '/more' | '/documents'
 interface Props {
   items: readonly ActionCenterItem[]
 }
-defineProps<Props>()
+const props = defineProps<Props>()
 
 const emit = defineEmits<{
   (e: 'navigate', payload: { item: ActionCenterItem; to: string }): void
 }>()
+
+const badgeVariant = computed<'safe' | 'expired' | 'soon' | 'neutral'>(() => {
+  if (props.items.length === 0) return 'safe'
+  if (props.items.some((item) => item.severity === 'danger')) return 'expired'
+  if (props.items.some((item) => item.severity === 'warning')) return 'soon'
+  return 'neutral'
+})
 
 const ROUTE_BY_KIND: Record<ActionItemKind, ActionRoute> = {
   'next-duty': '/schedule',
@@ -36,7 +43,7 @@ function navigate(item: ActionCenterItem) {
     <header class="action-center__header">
       <h2 id="action-center-title" class="action-center__title">Action Center</h2>
       <Badge
-        :variant="items.length > 0 ? 'expired' : 'safe'"
+        :variant="badgeVariant"
         :label="items.length > 0 ? `${items.length} open` : 'All clear'"
       />
     </header>

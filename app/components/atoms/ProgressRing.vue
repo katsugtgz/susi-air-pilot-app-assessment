@@ -32,13 +32,16 @@ const ratio = computed(() => (props.max > 0 ? clamped.value / props.max : 0))
 
 const radius = computed(() => (props.size - props.stroke) / 2)
 const circumference = computed(() => 2 * Math.PI * radius.value)
-// Round linecaps extend stroke/2 past each arc endpoint; for values strictly
-// below 100%, cap rendered arc length so the remaining capacity gap stays
-// visually open rather than fusing into a closed 100% circle.
+// Round linecaps extend stroke/2 past each arc endpoint (total `stroke`
+// across both ends). Scaling values strictly inside (0, 1) into
+// [0, 1 - capClearance] accounts for that overhang monotonically so values like
+// 97% and 99.3% remain visually distinct while never fusing into a 100% ring.
 const visualRatio = computed(() => {
   if (ratio.value <= 0 || ratio.value >= 1) return ratio.value
-  const capClearance = (props.stroke * 1.2) / circumference.value
-  return Math.min(ratio.value, Math.max(0.02, 1 - capClearance))
+  const minGap = Math.max(2, props.stroke * 0.25)
+  const capClearance = (props.stroke + minGap) / circumference.value
+  const maxVisualRatio = Math.max(0.02, 1 - capClearance)
+  return ratio.value * maxVisualRatio
 })
 const dashOffset = computed(() => circumference.value * (1 - visualRatio.value))
 
@@ -62,10 +65,8 @@ function digitStagger(i: number, total: number): string | undefined {
   if (i === total - 1) return '2'
   return undefined
 }
-const ariaLabel = computed(() => {
-  const summary = `${valueText.value}${props.unit} of ${props.max}${props.unit}`
-  return props.label ? `${props.label}: ${summary}` : summary
-})
+const ariaLabel = computed(() => props.label?.trim() || 'Progress')
+const ariaValueText = computed(() => `${valueText.value}${props.unit} of ${props.max}${props.unit}`)
 </script>
 
 <template>
@@ -73,11 +74,11 @@ const ariaLabel = computed(() => {
     class="progress-ring"
     :class="`progress-ring--${state}`"
     role="progressbar"
-    :aria-valuenow="value"
+    :aria-valuenow="clamped"
     :aria-valuemin="0"
     :aria-valuemax="max"
     :aria-label="ariaLabel"
-    :aria-valuetext="`${valueText}${unit} of ${max}${unit}`"
+    :aria-valuetext="ariaValueText"
   >
     <svg
       :width="size"

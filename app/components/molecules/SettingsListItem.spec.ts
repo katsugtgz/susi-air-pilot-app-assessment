@@ -74,4 +74,44 @@ describe('SettingsListItem', () => {
     const wrapper = mount(SettingsListItem, { props: { label: 'X', disabled: true } })
     expect(wrapper.find('button').attributes('disabled')).toBeDefined()
   })
+
+  it('renders as a static div and emits no click when as="static"', async () => {
+    const wrapper = mount(SettingsListItem, { props: { label: 'Version', as: 'static' } })
+    const row = wrapper.find('div.settings-list-item.settings-list-item--static')
+    expect(row.exists()).toBe(true)
+    expect(wrapper.find('button.settings-list-item').exists()).toBe(false)
+    expect(wrapper.find('a.settings-list-item').exists()).toBe(false)
+
+    await row.trigger('click')
+    expect(wrapper.emitted('click')).toBeUndefined()
+  })
+
+  it('renders optional value text when provided and omits it otherwise', () => {
+    const withValue = mount(SettingsListItem, {
+      props: { label: 'Appearance', value: 'Dark', trailing: 'chevron' },
+    })
+    expect(withValue.find('.settings-list-item__value').text()).toBe('Dark')
+
+    const withoutValue = mount(SettingsListItem, {
+      props: { label: 'Appearance', trailing: 'chevron' },
+    })
+    expect(withoutValue.find('.settings-list-item__value').exists()).toBe(false)
+  })
+
+  it('hides the trailing badge status dot when badgeDot is false', () => {
+    const wrapper = mount(SettingsListItem, {
+      props: {
+        label: 'App version',
+        as: 'static',
+        trailing: 'badge',
+        badgeLabel: 'v1.0.0',
+        badgeDot: false,
+      },
+    })
+    const badge = wrapper.find('.badge')
+    expect(badge.exists()).toBe(true)
+    expect(badge.classes()).toContain('badge--plain')
+    expect(wrapper.find('.badge__dot').exists()).toBe(false)
+    expect(wrapper.find('.badge__label').text()).toBe('v1.0.0')
+  })
 })

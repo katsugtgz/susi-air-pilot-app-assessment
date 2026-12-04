@@ -10,11 +10,14 @@
 <template>
   <div class="auth-layout">
     <aside class="auth-layout__showcase" aria-hidden="true">
-      <img
-        src="/news/news-1@2x.webp"
-        alt=""
-        class="auth-layout__showcase-img"
-      >
+      <picture class="auth-layout__showcase-picture">
+        <source media="(min-width: 1024px)" srcset="/news/news-1@2x.webp" type="image/webp">
+        <img
+          src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+          alt=""
+          class="auth-layout__showcase-img"
+        >
+      </picture>
       <div class="auth-layout__showcase-overlay" />
       <div class="auth-layout__showcase-content">
         <div class="auth-layout__showcase-logo">
@@ -83,7 +86,7 @@
       display: flex;
       position: relative;
       overflow: hidden;
-      background: #08121f;
+      background: var(--color-showcase-navy-deep);
       border-right: 1px solid var(--color-border-subtle);
 
       &::before {
@@ -93,15 +96,20 @@
         left: 0;
         right: 0;
         height: 3px;
-        background: linear-gradient(90deg, #a6142e 0%, #cc1a3a 48%, #ff6b81 100%);
+        background: var(--gradient-brand-stripe);
         z-index: 3;
       }
     }
   }
 
-  &__showcase-img {
+  &__showcase-picture {
     position: absolute;
     inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  &__showcase-img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -111,13 +119,7 @@
   &__showcase-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(
-      165deg,
-      rgba(8, 18, 31, 0.92) 0%,
-      rgba(8, 18, 31, 0.72) 24%,
-      rgba(14, 33, 56, 0.52) 48%,
-      rgba(8, 18, 31, 0.94) 100%
-    );
+    background: var(--color-showcase-overlay);
     z-index: 1;
   }
 
@@ -129,7 +131,7 @@
     justify-content: space-between;
     width: 100%;
     padding: var(--space-10);
-    color: #ffffff;
+    color: var(--color-showcase-fg);
   }
 
   &__showcase-logo {
@@ -154,7 +156,7 @@
     font-weight: var(--fw-bold);
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: #ff8597;
+    color: var(--color-showcase-eyebrow);
   }
 
   &__showcase-title {
@@ -163,14 +165,14 @@
     font-weight: var(--fw-extrabold);
     letter-spacing: -0.025em;
     line-height: 1.15;
-    color: #ffffff;
+    color: var(--color-showcase-fg);
   }
 
   &__showcase-desc {
     margin: 0;
     font-size: var(--fs-md);
     line-height: 1.55;
-    color: rgba(226, 232, 240, 0.86);
+    color: var(--color-showcase-desc);
   }
 
   &__showcase-pills {
@@ -183,12 +185,12 @@
   &__showcase-pill {
     padding: 5px 12px;
     border-radius: var(--radius-full);
-    background: rgba(255, 255, 255, 0.12);
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: var(--color-showcase-pill-bg);
+    border: 1px solid var(--color-showcase-pill-border);
     backdrop-filter: blur(8px);
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
-    color: #f8fafc;
+    color: var(--color-showcase-pill-fg);
     letter-spacing: 0.02em;
   }
 

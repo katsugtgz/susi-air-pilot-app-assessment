@@ -102,6 +102,10 @@ const trailingItems = computed(() =>
 
     &:hover {
       color: var(--color-text-primary);
+
+      .bottom-navigation__copilot-label {
+        color: var(--color-text-primary);
+      }
     }
 
     &:active {
@@ -124,7 +128,7 @@ const trailingItems = computed(() =>
     border-radius: var(--radius-full);
     background: linear-gradient(145deg, var(--color-accent-fill) 0%, var(--color-accent-fill-hover) 100%);
     color: var(--color-on-accent);
-    box-shadow: 0 3px 10px rgba(204, 26, 58, 0.34);
+    box-shadow: 0 3px 10px color-mix(in srgb, var(--color-accent-fill) 32%, transparent);
   }
 
   &__copilot-label {
@@ -133,6 +137,7 @@ const trailingItems = computed(() =>
     color: var(--color-text-secondary);
     line-height: 1.2;
     letter-spacing: 0.01em;
+    transition: color 0.14s ease;
   }
 }
 </style>

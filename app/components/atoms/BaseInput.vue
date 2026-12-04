@@ -107,10 +107,10 @@ function onInput(event: Event) {
     border: 1px solid var(--color-control-border);
     border-radius: var(--radius-md);
     transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
 
-    &:hover {
-      border-color: var(--color-text-secondary);
-    }
+  &:not(.base-input--disabled):not(.base-input--error):not(:focus-within) &__field:hover {
+    border-color: var(--color-text-secondary);
   }
 
   &__control {

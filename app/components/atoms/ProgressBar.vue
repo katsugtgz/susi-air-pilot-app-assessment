@@ -31,6 +31,7 @@ const state = computed<'safe' | 'warning' | 'danger'>(() => {
   if (ratio.value >= props.warningThreshold) return 'warning'
   return 'safe'
 })
+const accessibleLabel = computed(() => props.label?.trim() || 'Progress')
 </script>
 
 <template>
@@ -38,10 +39,10 @@ const state = computed<'safe' | 'warning' | 'danger'>(() => {
     class="progress-bar"
     :class="`progress-bar--${state}`"
     role="progressbar"
-    :aria-valuenow="value"
+    :aria-valuenow="clamped"
     :aria-valuemin="0"
     :aria-valuemax="max"
-    :aria-label="label || undefined"
+    :aria-label="accessibleLabel"
   >
     <div v-if="label || showValue" class="progress-bar__caption">
       <span v-if="label" class="progress-bar__label">{{ label }}</span>

@@ -166,4 +166,9 @@ describe('CopilotSheet', () => {
     expect(send.disabled).toBe(true)
     expect(input.disabled).toBe(true)
   })
+
+  it('hides the non-interactive drag handle bar', () => {
+    mount(CopilotSheet, { props: baseProps })
+    expect(document.querySelector('.bottom-sheet__handle')).toBeNull()
+  })
 })

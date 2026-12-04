@@ -172,4 +172,51 @@ describe('DutyDetailSheet', () => {
     const chip = document.querySelector('.duty-detail__chip')
     expect(chip?.textContent?.trim()).toBe('XYZ')
   })
+
+  it('labels completed schedules (status === 2) as "Completed"', () => {
+    mount(DutyDetailSheet, {
+      props: { open: true, schedule: duty({ status: 2 }), legend: LEGEND, legsByDate: FOUR_LEGS },
+    })
+    expect(document.querySelector('.duty-detail__status')?.textContent?.trim()).toBe('Completed')
+  })
+
+  it('labels pending schedules with unlogged legs as "Upcoming"', () => {
+    mount(DutyDetailSheet, {
+      props: {
+        open: true,
+        schedule: duty({ status: 1, count_logbooks: 0 }),
+        legend: LEGEND,
+        legsByDate: FOUR_LEGS,
+      },
+    })
+    expect(document.querySelector('.duty-detail__status')?.textContent?.trim()).toBe('Upcoming')
+  })
+
+  it('labels pending schedules with all legs logged as "Upcoming · All legs logged"', () => {
+    mount(DutyDetailSheet, {
+      props: {
+        open: true,
+        schedule: duty({ status: 1, count_schedules: 4, count_logbooks: 4 }),
+        legend: LEGEND,
+        legsByDate: FOUR_LEGS,
+      },
+    })
+    expect(document.querySelector('.duty-detail__status')?.textContent?.trim()).toBe(
+      'Upcoming · All legs logged',
+    )
+  })
+
+  it('labels pending non-duty schedules (zero legs) as "Upcoming"', () => {
+    const leave = duty({
+      status: 1,
+      duty_type: 'RLV',
+      duty_date: '2026-04-08',
+      count_schedules: 1,
+      count_logbooks: 0,
+    })
+    mount(DutyDetailSheet, {
+      props: { open: true, schedule: leave, legend: LEGEND, legsByDate: FOUR_LEGS },
+    })
+    expect(document.querySelector('.duty-detail__status')?.textContent?.trim()).toBe('Upcoming')
+  })
 })

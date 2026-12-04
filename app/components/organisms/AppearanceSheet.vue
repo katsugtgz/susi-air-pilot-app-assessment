@@ -117,6 +117,10 @@ function close() {
     &--active {
       border-color: var(--color-red);
       background: var(--color-red-soft);
+
+      &:hover {
+        background: var(--color-red-soft);
+      }
     }
   }
 

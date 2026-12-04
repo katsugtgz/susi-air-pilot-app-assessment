@@ -36,9 +36,12 @@ function closeModal() {
 }
 const defaultYearMonth = computed(() => schedulesStore.today.slice(0, 7))
 const isCurrentMonth = computed(() => yearMonth.value === defaultYearMonth.value)
+const calendarGridRef = ref<{ focusMonthHeading: () => void } | null>(null)
 
-function jumpToToday() {
+async function jumpToToday() {
   yearMonth.value = defaultYearMonth.value
+  await nextTick()
+  calendarGridRef.value?.focusMonthHeading()
 }
 </script>
 
@@ -70,6 +73,7 @@ function jumpToToday() {
       </div>
       <div class="t-skel-content">
         <ScheduleCalendarGrid
+          ref="calendarGridRef"
           class="schedule-page__grid"
           :schedules="schedulesStore.schedules"
           :legend="schedulesStore.legend"

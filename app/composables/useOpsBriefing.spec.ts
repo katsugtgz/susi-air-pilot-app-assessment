@@ -168,4 +168,23 @@ describe('computeOpsBriefing', () => {
     }
     expect(briefing.value.items[0]?.id).toBe('document-expired-doc_license')
   })
+
+  it('normalizes document titles via shared cleanDocumentTitle (keeps "Date" on "Next Recurrent Date")', () => {
+    const result = computeOpsBriefing({
+      schedules: [],
+      legsByDate: {},
+      documents: [
+        { id: 'doc_license', label: 'Indonesian License Exp. Date', expiryDate: '2026-05-29' },
+        { id: 'doc_recurrent', label: 'Next Recurrent Date', expiryDate: '2026-06-10' },
+      ],
+      scheduleToday: '2026-05-15',
+      documentsToday: '2026-05-31',
+      documentWarningDays: 30,
+    })
+
+    expect(result.items.map((item) => item.title)).toEqual([
+      'Indonesian License expired',
+      'Next Recurrent Date due soon',
+    ])
+  })
 })

@@ -54,7 +54,12 @@ function onScroll() {
         :class="{ 'latest-news-carousel__dot--active': index === activeIndex }"
       />
     </div>
-    <span class="latest-news-carousel__sr-only" role="status" aria-live="polite">
+    <span
+      v-if="items.length > 1"
+      class="latest-news-carousel__sr-only"
+      role="status"
+      aria-live="polite"
+    >
       {{ activeIndex + 1 }} of {{ items.length }}
     </span>
   </section>
@@ -168,6 +173,10 @@ function onScroll() {
     clip: rect(0, 0, 0, 0);
     white-space: nowrap;
     border: 0;
+
+    @media (min-width: 768px) {
+      display: none;
+    }
   }
 }
 

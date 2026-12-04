@@ -359,6 +359,38 @@ describe('DashboardHeader', () => {
       expect(item.attributes('role')).toBeFalsy()
     })
 
+    it('includes title, body, time, and unread status in notification item aria-label', async () => {
+      const wrapper = mountHeader({
+        props: {
+          pilotName: 'X',
+          notifications: [
+            {
+              id: 'a',
+              title: 'Indonesian License expired',
+              body: 'Expired 29 May 2026',
+              time: 'Document compliance',
+              read: false,
+            },
+            {
+              id: 'b',
+              title: 'Flight log verified',
+              body: 'All sectors logged.',
+              time: 'Roster update',
+              read: true,
+            },
+          ],
+        },
+      })
+      await wrapper.find('.dashboard-header__notif').trigger('click')
+      const items = wrapper.findAll('.dashboard-header__notif-item')
+      expect(items[0]?.attributes('aria-label')).toBe(
+        'Indonesian License expired. Expired 29 May 2026. Document compliance (unread)',
+      )
+      expect(items[1]?.attributes('aria-label')).toBe(
+        'Flight log verified. All sectors logged. Roster update',
+      )
+    })
+
     it('Escape restores focus to the bell after closing the notifications dropdown', async () => {
       // attachTo: document.body so the bell lives in the live DOM — focus()
       // on a detached element is a no-op in browser semantics.
@@ -395,6 +427,92 @@ describe('DashboardHeader', () => {
       window.dispatchEvent(new Event('scroll'))
       await wrapper.vm.$nextTick()
       expect(wrapper.classes()).not.toContain('dashboard-header--scrolled')
+    })
+  })
+
+  describe('desktop-integrated viewport transition (hideTopBarOnDesktop)', () => {
+    it('marks the body scrim as desktop-hidden and closes open dropdown when viewport crosses 768px', async () => {
+      const listeners = new Set<(event: MediaQueryListEvent) => void>()
+      const matchMediaSpy = vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: (_event: string, fn: (event: MediaQueryListEvent) => void) => {
+          listeners.add(fn)
+        },
+        removeEventListener: (_event: string, fn: (event: MediaQueryListEvent) => void) => {
+          listeners.delete(fn)
+        },
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }) as unknown as MediaQueryList)
+
+      try {
+        const wrapper = mountHeader({
+          props: {
+            pilotName: 'John',
+            pilotId: 'PSA-1',
+            hideTopBarOnDesktop: true,
+            notifications: [{ id: 'a', title: 'Duty alert' }],
+          },
+          attachTo: document.body,
+        })
+
+        await wrapper.find('.dashboard-header__notif').trigger('click')
+        expect(wrapper.find('.dashboard-header__notif-dropdown').exists()).toBe(true)
+
+        const scrim = document.body.querySelector('.dashboard-header__scrim')
+        expect(scrim).not.toBeNull()
+        expect(scrim?.classList.contains('dashboard-header__scrim--desktop-hidden')).toBe(true)
+
+        for (const listener of listeners) {
+          listener({ matches: true, media: '(min-width: 768px)' } as MediaQueryListEvent)
+        }
+        await wrapper.vm.$nextTick()
+
+        expect(wrapper.find('.dashboard-header__notif-dropdown').exists()).toBe(false)
+        expect(document.body.querySelector('.dashboard-header__scrim')).toBeNull()
+      } finally {
+        matchMediaSpy.mockRestore()
+      }
+    })
+
+    it('keeps standalone dropdown open across 768px when hideTopBarOnDesktop is false', async () => {
+      const listeners = new Set<(event: MediaQueryListEvent) => void>()
+      const matchMediaSpy = vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+        matches: false,
+        media: query,
+        onchange: null,
+        addEventListener: (_event: string, fn: (event: MediaQueryListEvent) => void) => {
+          listeners.add(fn)
+        },
+        removeEventListener: (_event: string, fn: (event: MediaQueryListEvent) => void) => {
+          listeners.delete(fn)
+        },
+        addListener: vi.fn(),
+        removeListener: vi.fn(),
+        dispatchEvent: vi.fn(),
+      }) as unknown as MediaQueryList)
+
+      try {
+        const wrapper = mountHeader({
+          props: {
+            pilotName: 'John',
+            pilotId: 'PSA-1',
+            hideTopBarOnDesktop: false,
+          },
+          attachTo: document.body,
+        })
+
+        await wrapper.find('.dashboard-header__avatar-btn').trigger('click')
+        const scrim = document.body.querySelector('.dashboard-header__scrim')
+        expect(scrim).not.toBeNull()
+        expect(scrim?.classList.contains('dashboard-header__scrim--desktop-hidden')).toBe(false)
+        expect(listeners.size).toBe(0)
+      } finally {
+        matchMediaSpy.mockRestore()
+      }
     })
   })
 })

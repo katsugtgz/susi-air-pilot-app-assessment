@@ -102,4 +102,102 @@ describe('UpcomingFlightCard', () => {
     const codes = wrapper.findAll('.flight-route__icao').map((n) => n.text())
     expect(codes).toEqual(['MKW', 'MKW'])
   })
+
+  it('formats and renders the duty date label from schedule.duty_date', () => {
+    const wrapper = mount(UpcomingFlightCard, { props: { schedule: baseSchedule } })
+    expect(wrapper.find('.upcoming-flight-card__date').text()).toBe('31 May 2026')
+  })
+
+  it('prefers route-matched dutyDate over schedule.duty_date when provided', () => {
+    const wrapper = mount(UpcomingFlightCard, {
+      props: {
+        schedule: { ...baseSchedule, duty_date: '2026-05-16', base_name: 'MKW' },
+        dutyDate: '2026-05-21',
+        departure: { icao: 'CJN' },
+        arrival: { icao: 'INX' },
+      },
+    })
+    expect(wrapper.find('.upcoming-flight-card__date').text()).toBe('21 May 2026')
+  })
+
+  it('renders aircraft and base metadata when both are provided', () => {
+    const wrapper = mount(UpcomingFlightCard, {
+      props: {
+        schedule: baseSchedule,
+        aircraft: 'PK-BVS · C208B Grand Caravan',
+      },
+    })
+    const meta = wrapper.find('.upcoming-flight-card__meta')
+    expect(meta.exists()).toBe(true)
+    const items = meta.findAll('.upcoming-flight-card__meta-item')
+    expect(items).toHaveLength(2)
+    expect(items[0]?.text()).toContain('Aircraft')
+    expect(items[0]?.text()).toContain('PK-BVS · C208B Grand Caravan')
+    expect(items[1]?.text()).toContain('Base')
+    expect(items[1]?.text()).toContain('MKW')
+  })
+
+  it('shows base metadata even when aircraft is omitted and hides strip when neither is set', () => {
+    const baseOnly = mount(UpcomingFlightCard, { props: { schedule: baseSchedule } })
+    const items = baseOnly.findAll('.upcoming-flight-card__meta-item')
+    expect(items).toHaveLength(1)
+    expect(items[0]?.text()).toContain('Base')
+    expect(items[0]?.text()).toContain('MKW')
+    expect(baseOnly.text()).not.toContain('Aircraft')
+
+    const neither = mount(UpcomingFlightCard, {
+      props: { schedule: { ...baseSchedule, base_name: '' } },
+    })
+    expect(neither.find('.upcoming-flight-card__meta').exists()).toBe(false)
+  })
+
+  it('renders legs pill from schedule count, honors legCount override, and hides on zero count', () => {
+    const fromSchedule = mount(UpcomingFlightCard, {
+      props: {
+        schedule: baseSchedule,
+        departureTime: '06:45',
+        arrivalTime: '07:42',
+      },
+    })
+    expect(fromSchedule.find('.upcoming-flight-card__legs-pill').text()).toBe('2 legs')
+
+    const singular = mount(UpcomingFlightCard, {
+      props: {
+        schedule: baseSchedule,
+        departureTime: '06:45',
+        arrivalTime: '07:42',
+        legCount: 1,
+      },
+    })
+    expect(singular.find('.upcoming-flight-card__legs-pill').text()).toBe('1 leg')
+
+    const overridden = mount(UpcomingFlightCard, {
+      props: {
+        schedule: baseSchedule,
+        departureTime: '06:45',
+        arrivalTime: '07:42',
+        legCount: 4,
+      },
+    })
+    expect(overridden.find('.upcoming-flight-card__legs-pill').text()).toBe('4 legs')
+
+    const zeroOverride = mount(UpcomingFlightCard, {
+      props: {
+        schedule: baseSchedule,
+        departureTime: '06:45',
+        arrivalTime: '07:42',
+        legCount: 0,
+      },
+    })
+    expect(zeroOverride.find('.upcoming-flight-card__legs').exists()).toBe(false)
+
+    const zeroSchedule = mount(UpcomingFlightCard, {
+      props: {
+        schedule: { ...baseSchedule, count_schedules: 0 },
+        departureTime: '06:45',
+        arrivalTime: '07:42',
+      },
+    })
+    expect(zeroSchedule.find('.upcoming-flight-card__legs').exists()).toBe(false)
+  })
 })

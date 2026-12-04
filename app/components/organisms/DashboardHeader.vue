@@ -22,6 +22,11 @@
  * and gains var(--shadow-sm) once the user scrolls, communicating that the
  * sticky bar is overlaying content.
  */
+import {
+  NOTIFICATION_ICON_BY_VARIANT,
+  formatNotificationAriaLabel,
+  useHeaderMenus,
+} from '~/composables/useHeaderMenus'
 import type { NotificationItem } from '~/types'
 
 interface Props {
@@ -66,31 +71,20 @@ const formattedHours = computed(() => {
 const unreadItems = computed(() => props.notifications.filter((n) => !n.read))
 const unreadCount = computed(() => unreadItems.value.length)
 
-type DropdownKey = 'profile' | 'notifications'
-const activeDropdown = ref<DropdownKey | null>(null)
-const headerRef = ref<HTMLElement | null>(null)
-const bellRef = ref<HTMLButtonElement | null>(null)
-const avatarRef = ref<HTMLButtonElement | null>(null)
-
-// Tracks the element that opened the active dropdown so Escape can return
-// focus to it (WCAG 2.1 disclosure-pattern expectation).
-let lastTrigger: HTMLButtonElement | null = null
-
-function toggleDropdown(which: DropdownKey) {
-  if (activeDropdown.value === which) {
-    closeDropdown()
-    return
-  }
-  lastTrigger =
-    which === 'notifications' ? bellRef.value : avatarRef.value
-  activeDropdown.value = which
-  if (which === 'profile') emit('tap-avatar')
-  else emit('tap-notifications')
-}
-
-function closeDropdown() {
-  activeDropdown.value = null
-}
+const {
+  activeMenu: activeDropdown,
+  containerRef: headerRef,
+  bellRef,
+  avatarRef,
+  toggleMenu: toggleDropdown,
+  closeMenu: closeDropdown,
+} = useHeaderMenus({
+  onOpen: (which) => {
+    if (which === 'profile') emit('tap-avatar')
+    else emit('tap-notifications')
+  },
+  closeOnMediaQuery: () => (props.hideTopBarOnDesktop ? '(min-width: 768px)' : null),
+})
 
 function onLogout() {
   closeDropdown()
@@ -105,24 +99,6 @@ function onNotificationClick(item: NotificationItem) {
   emit('mark-read', item.id)
 }
 
-function onDocumentClick(event: MouseEvent) {
-  if (activeDropdown.value === null) return
-  if (!headerRef.value) return
-  if (!headerRef.value.contains(event.target as Node)) {
-    closeDropdown()
-  }
-}
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && activeDropdown.value !== null) {
-    closeDropdown()
-    // Restore focus to whichever trigger opened the dropdown. `lastTrigger`
-    // is captured at open time so it survives the dropdown closing.
-    lastTrigger?.focus?.()
-    lastTrigger = null
-  }
-}
-
 // Scroll-elevation: flat at the top, var(--shadow-sm) once scrolled.
 const scrolled = ref(false)
 function onScroll() {
@@ -130,23 +106,12 @@ function onScroll() {
   scrolled.value = window.scrollY > 4
 }
 
-const ICON_BY_VARIANT: Record<NonNullable<NotificationItem['variant']>, string> = {
-  info: 'info',
-  success: 'check-circle',
-  warning: 'alert-triangle',
-  danger: 'alert-octagon',
-}
-
 onMounted(() => {
-  document.addEventListener('click', onDocumentClick)
-  document.addEventListener('keydown', onKeydown)
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
 })
 
 onUnmounted(() => {
-  document.removeEventListener('click', onDocumentClick)
-  document.removeEventListener('keydown', onKeydown)
   if (typeof window !== 'undefined') {
     window.removeEventListener('scroll', onScroll)
   }
@@ -165,6 +130,7 @@ const headerClass = computed(() => ({
       <div
         v-if="activeDropdown !== null"
         class="dashboard-header__scrim"
+        :class="{ 'dashboard-header__scrim--desktop-hidden': hideTopBarOnDesktop }"
         aria-hidden="true"
         @click="closeDropdown"
       />
@@ -191,7 +157,7 @@ const headerClass = computed(() => ({
           aria-haspopup="true"
           @click="toggleDropdown('notifications')"
         >
-          <Icon name="bell" :size="22" />
+          <Icon name="bell" :size="22" decorative />
           <span
             v-if="unreadCount > 0"
             class="dashboard-header__notif-badge t-badge"
@@ -225,11 +191,11 @@ const headerClass = computed(() => ({
                     :class="{
                       'dashboard-header__notif-item--unread': !item.read,
                     }"
-                    :aria-label="`${item.title}${!item.read ? ' (unread)' : ''}`"
+                    :aria-label="formatNotificationAriaLabel(item)"
                     @click="onNotificationClick(item)"
                   >
                     <span class="dashboard-header__notif-icon" :class="`dashboard-header__notif-icon--${item.variant ?? 'info'}`">
-                      <Icon :name="ICON_BY_VARIANT[item.variant ?? 'info']" :size="16" />
+                      <Icon :name="NOTIFICATION_ICON_BY_VARIANT[item.variant ?? 'info']" :size="16" decorative />
                     </span>
                     <span class="dashboard-header__notif-content">
                       <span class="dashboard-header__notif-item-title">{{ item.title }}</span>
@@ -285,7 +251,7 @@ const headerClass = computed(() => ({
             </div>
             <div class="dashboard-header__dropdown-divider" />
             <button type="button" class="dashboard-header__logout" @click="onLogout">
-              <Icon name="log-out" :size="16" />
+              <Icon name="log-out" :size="16" decorative />
               <span>Sign out</span>
             </button>
           </div>
@@ -800,5 +766,11 @@ const headerClass = computed(() => ({
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   z-index: 55;
+
+  &--desktop-hidden {
+    @media (min-width: 768px) {
+      display: none;
+    }
+  }
 }
 </style>

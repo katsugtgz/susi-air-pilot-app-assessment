@@ -232,7 +232,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => {
 function shortDate(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return iso
-  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })
+  return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' })
 }
 
 // Exposed for test consumers — reading the chart canvas pixels is brittle.

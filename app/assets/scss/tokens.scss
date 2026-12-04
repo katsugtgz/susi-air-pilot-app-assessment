@@ -8,6 +8,8 @@
 // ----- Brand & Neutral Palette -----
 $color-navy: #0e2138;
 $color-navy-elevated: #173459;
+$color-showcase-navy: $color-navy;
+$color-showcase-navy-deep: #08121f;
 $color-red: #cc1a3a;
 $color-red-dark: #a6142e;
 $color-bg: #f1f4f8;
@@ -86,11 +88,18 @@ $control-height-lg: 48px;
   --color-navy-elevated: #{$color-navy-elevated};
   --color-red: #{$color-red};
   --color-red-dark: #{$color-red-dark};
-  --color-accent-fill: #cc1a3a;
-  --color-accent-fill-hover: #a6142e;
+  --color-red-highlight: #ff6b81;
+  --color-accent-fill: #{$color-red};
+  --color-accent-fill-hover: #{$color-red-dark};
   --color-on-accent: #ffffff;
   --color-red-soft: rgba(204, 26, 58, 0.08);
   --color-red-border: rgba(204, 26, 58, 0.22);
+  --gradient-brand-stripe: linear-gradient(
+    90deg,
+    var(--color-red-dark) 0%,
+    var(--color-red) 48%,
+    var(--color-red-highlight) 100%
+  );
 
   --color-bg: #{$color-bg};
   --color-surface: #{$color-surface};
@@ -109,12 +118,15 @@ $control-height-lg: 48px;
 
   --color-success: #{$color-success};
   --color-warning: #{$color-warning};
+  --color-on-warning: #{$color-text-primary};
   --color-danger: #{$color-danger};
   --color-chart-accent: #{$color-chart-accent};
   --color-ring-safe: #0a875e;
   --color-ring-warning: #c25e00;
   --color-ring-danger: #cc1a3a;
   --color-switch-on: #0d8a63;
+  --color-switch-thumb: #ffffff;
+  --shadow-switch-thumb: 0 1px 3px rgba(8, 18, 31, 0.3);
 
   // Signature Susi Air navy hero card palette (boarding pass / crew ID)
   --color-hero-bg: linear-gradient(145deg, #0c1d33 0%, #153154 62%, #1b3d66 100%);
@@ -122,6 +134,23 @@ $control-height-lg: 48px;
   --color-hero-fg: #ffffff;
   --color-hero-muted: rgba(226, 232, 240, 0.78);
   --color-hero-subtle: rgba(255, 255, 255, 0.1);
+
+  // Auth split-screen showcase palette (always deep maritime navy over fleet photo)
+  --color-showcase-navy: #{$color-showcase-navy};
+  --color-showcase-navy-deep: #{$color-showcase-navy-deep};
+  --color-showcase-overlay: linear-gradient(
+    165deg,
+    rgba($color-showcase-navy-deep, 0.92) 0%,
+    rgba($color-showcase-navy-deep, 0.72) 24%,
+    rgba($color-showcase-navy, 0.52) 48%,
+    rgba($color-showcase-navy-deep, 0.94) 100%
+  );
+  --color-showcase-fg: #ffffff;
+  --color-showcase-eyebrow: #ff8597;
+  --color-showcase-desc: rgba(226, 232, 240, 0.86);
+  --color-showcase-pill-bg: rgba(255, 255, 255, 0.12);
+  --color-showcase-pill-border: rgba(255, 255, 255, 0.2);
+  --color-showcase-pill-fg: #f8fafc;
 
   --radius-sm: #{$radius-sm};
   --radius-md: #{$radius-md};
@@ -211,7 +240,7 @@ $control-height-lg: 48px;
 // Dark theme — applied via [data-theme="dark"] on <html>.
 // Cockpit night-flight ergonomics:
 //   - Deep maritime navy canvas + distinctly elevated instrument surfaces.
-//   - Separate fill crimson (--color-accent-fill: #d42042, 4.82:1 with white)
+//   - Separate fill crimson (--color-accent-fill: #d42042, 5.14:1 with white)
 //     from readable text/icon crimson (--color-red: #ff6b81, 5.9:1 on dark
 //     surface) so buttons stay true Susi Air red while passing WCAG AA.
 //   - Muted text raised to #8499b5 (5.6:1 on surface) for full AA compliance.
@@ -221,11 +250,18 @@ $control-height-lg: 48px;
   --color-navy-elevated: #cbd5e1;
   --color-red: #ff6b81;
   --color-red-dark: #ff8597;
+  --color-red-highlight: #ff6b81;
   --color-accent-fill: #d42042;
   --color-accent-fill-hover: #b81937;
   --color-on-accent: #ffffff;
   --color-red-soft: rgba(255, 107, 129, 0.14);
   --color-red-border: rgba(255, 107, 129, 0.3);
+  --gradient-brand-stripe: linear-gradient(
+    90deg,
+    var(--color-accent-fill-hover) 0%,
+    var(--color-accent-fill) 48%,
+    var(--color-red-highlight) 100%
+  );
 
   --color-bg: #08121f;
   --color-surface: #112036;
@@ -244,12 +280,15 @@ $control-height-lg: 48px;
 
   --color-success: #2dd4bf;
   --color-warning: #fbbf24;
+  --color-on-warning: #08121f;
   --color-danger: #ff6b81;
   --color-chart-accent: #38d9f5;
   --color-ring-safe: #2dd4bf;
   --color-ring-warning: #fbbf24;
   --color-ring-danger: #ff6b81;
   --color-switch-on: #0d8a63;
+  --color-switch-thumb: #f1f5f9;
+  --shadow-switch-thumb: 0 1px 4px rgba(0, 0, 0, 0.5);
 
   --color-hero-bg: linear-gradient(145deg, #132844 0%, #1a385e 60%, #214573 100%);
   --color-hero-border: rgba(148, 163, 184, 0.22);
@@ -323,6 +362,7 @@ body {
   background: var(--color-bg);
   color: var(--color-text-primary);
   font-family: var(--font-sans);
+  overflow-x: hidden;
   overflow-x: clip;
   font-size: var(--fs-base);
   line-height: 1.5;

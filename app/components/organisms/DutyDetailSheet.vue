@@ -57,7 +57,7 @@ const statusLabel = computed(() => {
   if (!props.schedule) return ''
   if (props.schedule.status === 2) return 'Completed'
   if (detail.value.totalLegs > 0 && detail.value.loggedCount === detail.value.totalLegs) {
-    return 'Active · All legs logged'
+    return 'Upcoming · All legs logged'
   }
   return 'Upcoming'
 })

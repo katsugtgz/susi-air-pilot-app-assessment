@@ -75,6 +75,7 @@ watch(
     aria-label="AI Copilot"
     class="copilot-sheet"
     height="min(78dvh, 600px)"
+    hide-handle
     unpadded
     @close="close"
   >
@@ -405,6 +406,16 @@ watch(
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .copilot-sheet__typing-dot { animation: none !important; }
+  .copilot-sheet__typing-dot {
+    animation: none !important;
+  }
+
+  .copilot-sheet__prompt {
+    transition: none;
+
+    &:hover:not(:disabled) {
+      transform: none;
+    }
+  }
 }
 </style>

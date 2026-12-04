@@ -314,17 +314,39 @@ const dialogAriaLabel = computed(() => props.title ?? props.ariaLabel)
     background: var(--color-sheet-body);
     -webkit-overflow-scrolling: touch;
 
+    &:last-child {
+      padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom, 0px));
+    }
+
     &--unpadded {
       padding: 0;
+
+      &:last-child {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+      }
+    }
+
+    @media (min-width: 640px) {
+      &:last-child {
+        padding-bottom: var(--space-4);
+      }
+
+      &--unpadded:last-child {
+        padding-bottom: 0;
+      }
     }
   }
 
   &__footer {
     flex-shrink: 0;
     padding: var(--space-3) var(--space-4);
-    padding-bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom, 0px));
     background: var(--color-sheet-chrome);
     border-top: 1px solid var(--color-border);
+
+    @media (min-width: 640px) {
+      padding-bottom: var(--space-3);
+    }
   }
 }
 

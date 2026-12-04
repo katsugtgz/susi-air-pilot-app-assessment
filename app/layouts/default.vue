@@ -12,21 +12,19 @@
 import { useRoute, useRouter } from 'vue-router'
 import { navigateTo } from '#app'
 import { usePilotStore } from '~/stores/pilot'
-import { useSchedulesStore } from '~/stores/schedules'
-import { useDocumentsStore } from '~/stores/documents'
-import { useFlightLegsStore } from '~/stores/flightLegs'
-import { useNotificationsStore } from '~/stores/notifications'
 import { useCopilotChat } from '~/composables/useCopilotChat'
-import type { NavItem, NotificationItem } from '~/types'
+import {
+  NOTIFICATION_ICON_BY_VARIANT,
+  formatNotificationAriaLabel,
+  useHeaderMenus,
+} from '~/composables/useHeaderMenus'
+import { useHeaderBriefing } from '~/composables/useHeaderBriefing'
+import type { NavItem } from '~/types'
 
 const route = useRoute()
 const router = useRouter()
 
 const pilotStore = usePilotStore()
-const schedulesStore = useSchedulesStore()
-const documentsStore = useDocumentsStore()
-const flightLegsStore = useFlightLegsStore()
-const notificationsStore = useNotificationsStore()
 
 // Map nested section routes (e.g. /documents) to their parent tab so
 // wayfinding stays clear across both mobile and desktop navigation.
@@ -47,55 +45,36 @@ function onNavigate(to: string) {
   if (to !== route.path) router.push(to)
 }
 
-// Desktop global top-bar notifications & profile dropdown state
-const briefing = useOpsBriefing(() => ({
-  schedules: schedulesStore.schedules,
-  legsByDate: flightLegsStore.legsByDate,
-  documents: documentsStore.documents,
-  scheduleToday: schedulesStore.today,
-  documentsToday: documentsStore.today,
-  documentWarningDays: documentsStore.warningDays,
-}))
+// Desktop global top-bar notifications & profile dropdown state (shared composable)
+const {
+  activeMenu: desktopMenu,
+  containerRef: desktopNavRef,
+  bellRef: desktopBellRef,
+  avatarRef: desktopAvatarRef,
+  isMounted,
+  toggleMenu: toggleDesktopMenu,
+  closeMenu: closeDesktopMenu,
+} = useHeaderMenus({
+  closeOnMediaQuery: '(max-width: 767.98px)',
+})
 
-const notifications = computed(() =>
-  notificationsStore.resolveNotifications(briefing.value.notifications),
-)
-const unreadCount = computed(() => notifications.value.filter((n) => !n.read).length)
+const {
+  notifications,
+  unreadCount,
+  markRead: onMarkRead,
+  markAllRead: onMarkAllRead,
+  logout,
+} = useHeaderBriefing({
+  onSignedOut: () => navigateTo('/'),
+})
 
-const desktopNavRef = ref<HTMLElement | null>(null)
-const desktopBellRef = ref<HTMLButtonElement | null>(null)
-const desktopAvatarRef = ref<HTMLButtonElement | null>(null)
-const desktopMenu = ref<'notifications' | 'profile' | null>(null)
-let lastDesktopTrigger: HTMLButtonElement | null = null
-
-const ICON_BY_VARIANT: Record<NonNullable<NotificationItem['variant']>, string> = {
-  info: 'info',
-  success: 'check-circle',
-  warning: 'alert-triangle',
-  danger: 'alert-octagon',
-}
-
-function toggleDesktopMenu(which: 'notifications' | 'profile') {
-  if (desktopMenu.value === which) {
-    closeDesktopMenu()
-    return
-  }
-  lastDesktopTrigger = which === 'notifications' ? desktopBellRef.value : desktopAvatarRef.value
-  desktopMenu.value = which
-}
-
-function closeDesktopMenu() {
-  desktopMenu.value = null
-}
-
-function onMarkAllRead() {
-  notificationsStore.markAllRead(notifications.value.map((n) => n.id))
-}
+// Gate localStorage-backed unread count behind client mount so SSR and initial
+// hydration match cleanly across all authenticated routes.
+const displayedUnreadCount = computed(() => (isMounted.value ? unreadCount.value : 0))
 
 function onLogout() {
   closeDesktopMenu()
-  useSessionStore().signOut()
-  navigateTo('/')
+  logout()
 }
 
 // Shared AI Copilot sheet state (triggered from mobile nav center button or desktop top bar)
@@ -107,31 +86,6 @@ function openCopilot() {
   closeDesktopMenu()
   copilotOpen.value = true
 }
-
-function onDocumentClick(event: MouseEvent) {
-  if (desktopMenu.value === null) return
-  if (desktopNavRef.value && !desktopNavRef.value.contains(event.target as Node)) {
-    closeDesktopMenu()
-  }
-}
-
-function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && desktopMenu.value !== null) {
-    closeDesktopMenu()
-    lastDesktopTrigger?.focus?.()
-    lastDesktopTrigger = null
-  }
-}
-
-onMounted(() => {
-  document.addEventListener('click', onDocumentClick)
-  document.addEventListener('keydown', onKeydown)
-})
-
-onBeforeUnmount(() => {
-  document.removeEventListener('click', onDocumentClick)
-  document.removeEventListener('keydown', onKeydown)
-})
 </script>
 
 <template>
@@ -189,13 +143,13 @@ onBeforeUnmount(() => {
               ref="desktopBellRef"
               type="button"
               class="desktop-bar__icon-btn"
-              :aria-label="`Notifications${unreadCount > 0 ? ` (${unreadCount} unread)` : ''}`"
+              :aria-label="`Notifications${displayedUnreadCount > 0 ? ` (${displayedUnreadCount} unread)` : ''}`"
               :aria-expanded="desktopMenu === 'notifications'"
               aria-haspopup="true"
               @click="toggleDesktopMenu('notifications')"
             >
               <Icon name="bell" :size="19" decorative />
-              <span v-if="unreadCount > 0" class="desktop-bar__badge">{{ unreadCount }}</span>
+              <span v-if="displayedUnreadCount > 0" class="desktop-bar__badge">{{ displayedUnreadCount }}</span>
             </button>
 
             <Transition name="dropdown">
@@ -205,7 +159,7 @@ onBeforeUnmount(() => {
               >
                 <div class="desktop-bar__dropdown-head desktop-bar__dropdown-head--row">
                   <p class="desktop-bar__dropdown-title">Notifications</p>
-                  <span v-if="unreadCount > 0" class="desktop-bar__count-pill">{{ unreadCount }} new</span>
+                  <span v-if="displayedUnreadCount > 0" class="desktop-bar__count-pill">{{ displayedUnreadCount }} new</span>
                 </div>
                 <div class="desktop-bar__divider" />
                 <div class="desktop-bar__notif-list">
@@ -218,11 +172,11 @@ onBeforeUnmount(() => {
                         type="button"
                         class="desktop-bar__notif-row"
                         :class="{ 'desktop-bar__notif-row--unread': !n.read }"
-                        :aria-label="`${n.title}${!n.read ? ' (unread)' : ''}`"
-                        @click="notificationsStore.markRead(n.id)"
+                        :aria-label="formatNotificationAriaLabel(n)"
+                        @click="onMarkRead(n.id)"
                       >
                         <span class="desktop-bar__notif-icon" :class="`desktop-bar__notif-icon--${n.variant ?? 'info'}`">
-                          <Icon :name="ICON_BY_VARIANT[n.variant ?? 'info']" :size="16" decorative />
+                          <Icon :name="NOTIFICATION_ICON_BY_VARIANT[n.variant ?? 'info']" :size="16" decorative />
                         </span>
                         <span class="desktop-bar__notif-copy">
                           <span class="desktop-bar__notif-title">{{ n.title }}</span>
@@ -234,7 +188,7 @@ onBeforeUnmount(() => {
                     </li>
                   </ul>
                 </div>
-                <template v-if="unreadCount > 0">
+                <template v-if="displayedUnreadCount > 0">
                   <div class="desktop-bar__divider" />
                   <button type="button" class="desktop-bar__mark-all" @click="onMarkAllRead">
                     <Icon name="check" :size="14" decorative />
@@ -767,5 +721,9 @@ onBeforeUnmount(() => {
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   z-index: 55;
+
+  @media (max-width: 767.98px) {
+    display: none;
+  }
 }
 </style>

@@ -18,7 +18,7 @@ const swatchColor = computed(() => resolveDutyColor(props.color, theme.value ===
 
 <template>
   <li class="legend-item">
-    <span class="legend-item__swatch" :style="{ background: swatchColor }" :aria-label="`Duty color for ${code}`" />
+    <span class="legend-item__swatch" :style="{ background: swatchColor }" aria-hidden="true" />
     <span class="legend-item__code">{{ code }}</span>
     <span class="legend-item__label">{{ label }}</span>
   </li>

@@ -101,8 +101,8 @@ function onKeydown(event: KeyboardEvent) {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: #ffffff;
-    box-shadow: 0 1px 3px rgba(8, 18, 31, 0.3);
+    background: var(--color-switch-thumb);
+    box-shadow: var(--shadow-switch-thumb);
     transition: transform 0.18s ease;
     will-change: transform;
   }

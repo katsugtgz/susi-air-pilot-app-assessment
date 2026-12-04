@@ -60,12 +60,20 @@ function cellColor(cell: { schedule?: Schedule }): string | undefined {
 function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
   return cell.schedule?.duty_type
 }
+
+const monthHeadingRef = ref<HTMLHeadingElement | null>(null)
+
+function focusMonthHeading() {
+  monthHeadingRef.value?.focus()
+}
+
+defineExpose({ focusMonthHeading })
 </script>
 
 <template>
   <section class="schedule-calendar-grid">
     <header class="schedule-calendar-grid__header">
-      <h2 class="schedule-calendar-grid__month">{{ monthLabel }}</h2>
+      <h2 ref="monthHeadingRef" class="schedule-calendar-grid__month" tabindex="-1">{{ monthLabel }}</h2>
       <div class="schedule-calendar-grid__controls">
         <button
           type="button"
@@ -152,6 +160,17 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
     font-weight: var(--fw-extrabold);
     letter-spacing: -0.015em;
     color: var(--color-text-primary);
+    border-radius: var(--radius-sm);
+
+    &:focus {
+      outline: none;
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--shadow-focus);
+    }
   }
 
   &__nav {
@@ -217,15 +236,6 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .month-prev-enter-active,
-  .month-prev-leave-active,
-  .month-next-enter-active,
-  .month-next-leave-active {
-    transition: none;
-  }
-}
-
 // Direction-aware month slide. Prev tap = new (older) month enters from right;
 // Next tap = new (newer) month enters from left.
 .month-prev-enter-active,
@@ -251,5 +261,15 @@ function cellDutyType(cell: { schedule?: Schedule }): string | undefined {
 .month-next-leave-to {
   transform: translateX(30px);
   opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .schedule-calendar-grid__nav,
+  .month-prev-enter-active,
+  .month-prev-leave-active,
+  .month-next-enter-active,
+  .month-next-leave-active {
+    transition: none;
+  }
 }
 </style>

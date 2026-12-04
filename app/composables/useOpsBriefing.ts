@@ -1,5 +1,6 @@
 import { computed, toValue, type ComputedRef, type MaybeRefOrGetter } from 'vue'
 import { formatDateGB, isoDate } from '~/utils/dates'
+import { cleanDocumentTitle } from '~/utils/documentPresentation'
 import { computeDocumentExpiry, type DocumentExpiryStatus } from './useDocumentExpiry'
 import type { DocumentRecord, FlightLeg, NotificationItem, Schedule } from '~/types'
 
@@ -98,10 +99,6 @@ const DOC_META: Record<
   soon: { kind: 'document-soon', label: 'due soon', severity: 'warning', rank: 2 },
 }
 
-function cleanDocumentName(label: string): string {
-  return label.replace(/\s+Exp\.\s*Date$/i, '').trim()
-}
-
 export function computeOpsBriefing(input: OpsBriefingInput): OpsBriefing {
   const nextDuty = computeUpcomingDuty(input.schedules, input.legsByDate, input.scheduleToday)
 
@@ -118,7 +115,7 @@ export function computeOpsBriefing(input: OpsBriefingInput): OpsBriefing {
       {
         id: `document-${expiry.status}-${doc.id}`,
         kind: meta.kind,
-        title: `${cleanDocumentName(doc.label)} ${meta.label}`,
+        title: `${cleanDocumentTitle(doc.label)} ${meta.label}`,
         body: expiry.status === 'expired' ? `Expired ${formatted}` : `Renew by ${formatted}`,
         severity: meta.severity,
         date: doc.expiryDate,

@@ -19,16 +19,58 @@ interface Props {
 }
 const props = defineProps<Props>()
 
+const MONTH_INDEX = new Map<string, string>([
+  ['january', '01'],
+  ['jan', '01'],
+  ['february', '02'],
+  ['feb', '02'],
+  ['march', '03'],
+  ['mar', '03'],
+  ['april', '04'],
+  ['apr', '04'],
+  ['may', '05'],
+  ['june', '06'],
+  ['jun', '06'],
+  ['july', '07'],
+  ['jul', '07'],
+  ['august', '08'],
+  ['aug', '08'],
+  ['september', '09'],
+  ['sept', '09'],
+  ['sep', '09'],
+  ['october', '10'],
+  ['oct', '10'],
+  ['november', '11'],
+  ['nov', '11'],
+  ['december', '12'],
+  ['dec', '12'],
+])
+
 const formattedDate = computed(() => {
   if (!props.date) return ''
-  // Normalize "May 28, 2026" without local-timezone drift before UTC formatting.
-  const usMatch = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/.exec(props.date.trim())
+  const trimmed = props.date.trim()
+  // Normalize "Month D, YYYY" to ISO YYYY-MM-DD and delegate to shared formatDateGB
+  // so month abbreviations (e.g. Sept in en-GB) stay consistent across the app.
+  const usMatch = /^([A-Za-z]+)\s+(\d{1,2}),\s*(\d{4})$/.exec(trimmed)
   if (usMatch) {
     const [, month, day, year] = usMatch
-    return `${String(Number(day)).padStart(2, '0')} ${month!.slice(0, 3)} ${year}`
+    const monthNum = MONTH_INDEX.get(month!.toLowerCase())
+    if (!monthNum) return props.date
+    const yearNum = Number(year)
+    const monthZeroIdx = Number(monthNum) - 1
+    const dayNum = Number(day)
+    const probe = new Date(Date.UTC(yearNum, monthZeroIdx, dayNum))
+    if (
+      probe.getUTCFullYear() !== yearNum ||
+      probe.getUTCMonth() !== monthZeroIdx ||
+      probe.getUTCDate() !== dayNum
+    ) {
+      return props.date
+    }
+    return formatDateGB(`${year}-${monthNum}-${String(dayNum).padStart(2, '0')}`)
   }
-  if (/^\d{4}-\d{2}-\d{2}$/.test(props.date.trim())) {
-    return formatDateGB(props.date.trim())
+  if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return formatDateGB(trimmed)
   }
   return props.date
 })

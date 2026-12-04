@@ -9,6 +9,7 @@
  */
 import { navigateTo } from '#app'
 import { useDocumentsStore } from '~/stores/documents'
+import { sortAndPresentDocuments } from '~/utils/documentPresentation'
 import type { DocumentFilterKey } from '~/composables/useDocumentFilter'
 
 definePageMeta({ layout: 'default' })
@@ -22,25 +23,7 @@ const { filtered, counts } = useDocumentFilter(
   activeFilter,
 )
 
-function cleanDocumentTitle(label: string): string {
-  return label
-    .replace(/\s+Exp\.\s*Date$/i, '')
-    .replace(/\s+Date$/i, '')
-    .trim()
-}
-
-const URGENCY_RANK: Record<'expired' | 'soon' | 'safe', number> = {
-  expired: 0,
-  soon: 1,
-  safe: 2,
-}
-const sortedFiltered = computed(() =>
-  [...filtered.value]
-    .sort(
-      (a, b) => URGENCY_RANK[a.status] - URGENCY_RANK[b.status] || a.expiryDate.localeCompare(b.expiryDate),
-    )
-    .map((doc) => ({ ...doc, label: cleanDocumentTitle(doc.label) })),
-)
+const sortedFiltered = computed(() => sortAndPresentDocuments(filtered.value))
 
 const summaryText = computed(() => {
   const parts: string[] = []

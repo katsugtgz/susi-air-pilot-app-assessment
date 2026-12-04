@@ -360,7 +360,7 @@ function badgeStyle(color: string): Record<string, string> {
     gap: 5px;
     padding: 2px var(--space-2);
     border-radius: var(--radius-full);
-    font-size: 10.5px;
+    font-size: var(--fs-xs);
     font-weight: var(--fw-bold);
     text-transform: uppercase;
     letter-spacing: 0.03em;

@@ -109,6 +109,7 @@ function onPointerDown(event: PointerEvent) {
   if (event.button !== undefined && event.button !== 0) return
   dragging = true
   dragMoved = false
+  suppressNextClick = false
   dragStartX = event.clientX
   dragStartY = event.clientY
   dragStartBubbleX = x.value
@@ -128,19 +129,34 @@ function onPointerMove(event: PointerEvent) {
   y.value = next.y
 }
 
-function onPointerUp(event: PointerEvent) {
-  if (!dragging) return
+function finishPointer(event: PointerEvent): boolean {
+  if (!dragging) return false
   dragging = false
   if (pointerId !== null) {
     ;(event.currentTarget as HTMLElement).releasePointerCapture?.(pointerId)
     pointerId = null
   }
+  return true
+}
+
+function onPointerUp(event: PointerEvent) {
+  if (!finishPointer(event)) return
   suppressNextClick = true
   if (!dragMoved) {
     // Tap → open the sheet.
     openSheet()
   } else {
     // Drag end → snap to nearest edge.
+    snapToNearestEdge()
+  }
+}
+
+function onPointerCancel(event: PointerEvent) {
+  if (!finishPointer(event)) return
+  // Cancelled pointer streams do not emit a trailing click; ensure we never
+  // leave suppression latched and swallow a subsequent keyboard activation.
+  suppressNextClick = false
+  if (dragMoved) {
     snapToNearestEdge()
   }
 }
@@ -200,7 +216,7 @@ const bubbleStyle = computed(() => ({
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
-      @pointercancel="onPointerUp"
+      @pointercancel="onPointerCancel"
       @click="onButtonClick"
     >
       <Icon name="sparkles" :size="22" />
@@ -247,7 +263,8 @@ const bubbleStyle = computed(() => ({
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-visible {
-    outline: 2px solid transparent;
+    animation: none;
+    outline: 2px solid var(--color-red);
     outline-offset: 2px;
     box-shadow: var(--shadow-focus), var(--shadow-lg);
   }
@@ -267,8 +284,19 @@ const bubbleStyle = computed(() => ({
 }
 
 @keyframes copilot-pulse {
-  0%, 100% { box-shadow: var(--shadow-md), 0 0 0 0 rgba(204, 26, 58, 0.35); }
-  50% { box-shadow: var(--shadow-md), 0 0 0 8px rgba(204, 26, 58, 0); }
+  0%,
+  100% {
+    box-shadow:
+      var(--shadow-lg),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 0 0 0 color-mix(in srgb, var(--color-accent-fill) 35%, transparent);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-lg),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 0 0 8px color-mix(in srgb, var(--color-accent-fill) 0%, transparent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

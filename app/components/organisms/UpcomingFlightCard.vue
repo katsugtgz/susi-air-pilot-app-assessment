@@ -10,6 +10,8 @@ import type { Schedule } from '~/types'
 
 interface Props {
   schedule: Schedule
+  /** Optional ISO duty date override matching the duty supplying route data. */
+  dutyDate?: string
   /** Departure + arrival ICAO/city context for the FlightRoute molecule. */
   departure?: { icao: string; city?: string }
   arrival?: { icao: string; city?: string }
@@ -34,9 +36,10 @@ const statusVariant = computed<'safe' | 'neutral'>(() =>
 )
 const statusLabel = computed(() => (props.schedule.status === 2 ? 'Verified' : 'Upcoming'))
 
-const dutyDateText = computed(() =>
-  props.schedule.duty_date ? formatDateGB(props.schedule.duty_date) : '',
-)
+const dutyDateText = computed(() => {
+  const iso = props.dutyDate ?? props.schedule.duty_date
+  return iso ? formatDateGB(iso) : ''
+})
 
 const legsSummary = computed(() => {
   const count = props.legCount ?? props.schedule.count_schedules
@@ -85,12 +88,16 @@ function onSelect() {
       />
     </div>
 
-    <div v-if="aircraft" class="upcoming-flight-card__meta">
-      <span class="upcoming-flight-card__meta-item">
+    <div v-if="aircraft || schedule.base_name" class="upcoming-flight-card__meta">
+      <span v-if="aircraft" class="upcoming-flight-card__meta-item">
         <span class="upcoming-flight-card__meta-label">Aircraft</span>
         <span class="upcoming-flight-card__meta-value">{{ aircraft }}</span>
       </span>
-      <span v-if="schedule.base_name" class="upcoming-flight-card__meta-item upcoming-flight-card__meta-item--right">
+      <span
+        v-if="schedule.base_name"
+        class="upcoming-flight-card__meta-item"
+        :class="{ 'upcoming-flight-card__meta-item--right': Boolean(aircraft) }"
+      >
         <span class="upcoming-flight-card__meta-label">Base</span>
         <span class="upcoming-flight-card__meta-value">{{ schedule.base_name }}</span>
       </span>
@@ -149,7 +156,7 @@ function onSelect() {
     left: 0;
     right: 0;
     height: 3px;
-    background: linear-gradient(90deg, #a6142e 0%, #cc1a3a 48%, #ff6b81 100%);
+    background: var(--gradient-brand-stripe, linear-gradient(90deg, #a6142e 0%, #cc1a3a 55%, #ff6b81 100%));
     pointer-events: none;
   }
 
@@ -282,7 +289,7 @@ function onSelect() {
   }
 
   &__meta-label {
-    font-size: 10px;
+    font-size: var(--fs-xs);
     font-weight: var(--fw-bold);
     letter-spacing: 0.06em;
     text-transform: uppercase;
