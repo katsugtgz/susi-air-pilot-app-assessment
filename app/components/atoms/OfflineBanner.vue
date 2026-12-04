@@ -34,7 +34,7 @@ onUnmounted(() => {
   gap: var(--space-2);
   padding: var(--space-2) var(--space-4);
   background: var(--color-warning);
-  color: #fff;
+  color: var(--color-on-warning);
   font-size: var(--fs-sm);
   font-weight: var(--fw-semibold);
 

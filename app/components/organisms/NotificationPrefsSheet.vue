@@ -80,15 +80,22 @@ function close() {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
+    border-radius: var(--radius-card);
+    overflow: hidden;
   }
 
   &__row {
     display: flex;
     align-items: center;
     gap: var(--space-3);
-    padding: var(--space-3);
-    border-radius: var(--radius-md);
+    padding: var(--space-3) var(--space-4);
+    border-bottom: 1px solid var(--color-border-subtle);
+
+    &:last-child {
+      border-bottom: 0;
+    }
   }
 
   &__row:hover {

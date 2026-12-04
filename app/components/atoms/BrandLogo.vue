@@ -10,20 +10,26 @@ interface Props {
   variant?: 'full' | 'mark'
 }
 withDefaults(defineProps<Props>(), { height: 28, variant: 'full' })
+
+// Runtime string constants keep public/ URLs verbatim across Nuxt, Storybook,
+// and Vitest on both POSIX and Windows (avoids Vite rewriting `/...` into a
+// drive-less file:// import in unit tests).
+const LIGHT_LOGO_SRC = '/susi-air-logo.png'
+const DARK_LOGO_SRC = '/susi-air-logo-dark.png'
 </script>
 
 <template>
   <span class="brand-logo" :class="`brand-logo--${variant}`">
     <img
       class="brand-logo__img brand-logo__img--light"
-      src="/susi-air-logo.png"
+      :src="LIGHT_LOGO_SRC"
       :style="{ height: `${height}px` }"
       alt="Susi Air"
       draggable="false"
     >
     <img
       class="brand-logo__img brand-logo__img--dark"
-      src="/susi-air-logo-dark.png"
+      :src="DARK_LOGO_SRC"
       :style="{ height: `${height}px` }"
       alt="Susi Air"
       draggable="false"

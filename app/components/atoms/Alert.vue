@@ -88,8 +88,9 @@ const ICON_BY_VARIANT: Record<NonNullable<Props['variant']>, string> = {
 
   &__close {
     flex-shrink: 0;
-    width: 24px;
-    height: 24px;
+    width: 44px;
+    height: 44px;
+    margin: -10px -12px -10px 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -97,44 +98,45 @@ const ICON_BY_VARIANT: Record<NonNullable<Props['variant']>, string> = {
     border: 0;
     border-radius: var(--radius-full);
     color: inherit;
-    opacity: 0.7;
+    opacity: 0.78;
     cursor: pointer;
     transition: opacity 0.15s ease, background 0.15s ease;
 
     &:hover {
       opacity: 1;
-      background: rgba(14, 33, 56, 0.06);
+      background: var(--color-overlay);
     }
 
     &:focus-visible {
-      outline: none;
+      outline: 2px solid transparent;
+      outline-offset: 2px;
       box-shadow: var(--shadow-focus);
       opacity: 1;
     }
   }
 
   &--info {
-    background: rgba(34, 197, 232, 0.08);
-    border-color: rgba(34, 197, 232, 0.25);
-    color: #0e7490;
+    background: var(--color-info-bg);
+    border-color: var(--color-info-border);
+    color: var(--color-info-fg);
   }
 
   &--success {
-    background: rgba(31, 191, 143, 0.1);
-    border-color: rgba(31, 191, 143, 0.25);
-    color: #0b745a;
+    background: var(--color-safe-bg);
+    border-color: var(--color-safe-border);
+    color: var(--color-safe-fg);
   }
 
   &--warning {
-    background: rgba(245, 158, 11, 0.12);
-    border-color: rgba(245, 158, 11, 0.3);
-    color: #965e08;
+    background: var(--color-soon-bg);
+    border-color: var(--color-soon-border);
+    color: var(--color-soon-fg);
   }
 
   &--danger {
-    background: rgba(230, 55, 87, 0.08);
-    border-color: rgba(230, 55, 87, 0.25);
-    color: var(--color-danger);
+    background: var(--color-expired-bg);
+    border-color: var(--color-expired-border);
+    color: var(--color-expired-fg);
   }
 }
 </style>

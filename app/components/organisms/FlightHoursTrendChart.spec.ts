@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
 import FlightHoursTrendChart from './FlightHoursTrendChart.vue'
 import { computeRollingSumSeries } from '~/composables/useRollingSum'
@@ -143,5 +143,26 @@ describe('FlightHoursTrendChart', () => {
     })
     const vm = wrapper.vm as unknown as { chartData: { labels: string[] } }
     expect(vm.chartData.labels[0]).toBe('not-a-date')
+  })
+
+  it('formats shortDate labels and chartAriaLabel in UTC so negative-offset zones never shift the day', () => {
+    const spy = vi.spyOn(Date.prototype, 'toLocaleDateString')
+    try {
+      const wrapper = mountChart()
+      const vm = wrapper.vm as unknown as { chartData: { labels: string[] } }
+      expect(vm.chartData.labels[7]).toBe('31 May')
+      expect(wrapper.find('.flight-hours-trend-chart').attributes('aria-label')).toBe(
+        'Rolling flight hours trend chart: 21.0h on 31 May against 40h limit',
+      )
+      expect(spy).toHaveBeenCalled()
+      for (const call of spy.mock.calls) {
+        expect(call[0]).toBe('en-GB')
+        expect(call[1]).toEqual(
+          expect.objectContaining({ day: 'numeric', month: 'short', timeZone: 'UTC' }),
+        )
+      }
+    } finally {
+      spy.mockRestore()
+    }
   })
 })

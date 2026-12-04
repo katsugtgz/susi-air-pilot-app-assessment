@@ -32,4 +32,10 @@ describe('Badge', () => {
     const wrapper = mount(Badge, { props: { variant } })
     expect(wrapper.classes()).toContain(`badge--${variant}`)
   })
+
+  it('omits the dot when dot=false', () => {
+    const wrapper = mount(Badge, { props: { variant: 'neutral', label: 'v1.0.0', dot: false } })
+    expect(wrapper.find('.badge__dot').exists()).toBe(false)
+    expect(wrapper.classes()).toContain('badge--plain')
+  })
 })

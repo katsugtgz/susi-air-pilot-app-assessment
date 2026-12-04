@@ -1,6 +1,11 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, afterEach } from 'vitest'
 import { mount } from '@vue/test-utils'
 import CalendarDay from './CalendarDay.vue'
+import { useTheme } from '~/composables/useTheme'
+
+afterEach(() => {
+  useTheme().preference.value = 'light'
+})
 
 describe('CalendarDay — tick vs number logic', () => {
   it('shows a tick when count_logbooks === count_schedules (>0)', () => {
@@ -70,9 +75,11 @@ describe('CalendarDay — modifiers', () => {
     expect(wrapper.classes()).toContain('calendar-day--out')
   })
 
-  it('applies today modifier', () => {
-    const wrapper = mount(CalendarDay, { props: { dayNumber: 31, isToday: true } })
+  it('applies today modifier and aria-current="date"', () => {
+    const wrapper = mount(CalendarDay, { props: { date: '2026-05-15', dayNumber: 15, isToday: true } })
     expect(wrapper.classes()).toContain('calendar-day--today')
+    expect(wrapper.attributes('aria-current')).toBe('date')
+    expect(wrapper.attributes('aria-label')).toContain('today')
   })
 
   it('shows the base name when provided', () => {
@@ -92,6 +99,20 @@ describe('CalendarDay — modifiers', () => {
   it('does not set --day-color for empty cells', () => {
     const wrapper = mount(CalendarDay, { props: { dayNumber: 5 } })
     expect(wrapper.attributes('style') || '').not.toContain('--day-color')
+  })
+
+  it('keeps out-of-month modifier alongside empty modifier on empty adjacent-month cells', () => {
+    const wrapper = mount(CalendarDay, { props: { dayNumber: 28, isOutOfMonth: true } })
+    expect(wrapper.classes()).toContain('calendar-day--out')
+    expect(wrapper.classes()).toContain('calendar-day--empty')
+  })
+
+  it('resolves dark-mode duty color via --day-color when theme is dark', () => {
+    useTheme().preference.value = 'dark'
+    const wrapper = mount(CalendarDay, {
+      props: { dayNumber: 6, dutyType: 'FER', baseName: 'HLP', baseColor: '#7C2D12' },
+    })
+    expect(wrapper.attributes('style') || '').toContain('#F472B6')
   })
 })
 

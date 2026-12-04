@@ -19,8 +19,8 @@ interface Props {
 }
 const props = withDefaults(defineProps<Props>(), {
   max: 100,
-  size: 72,
-  stroke: 6,
+  size: 96,
+  stroke: 7,
   warningThreshold: 0.8,
   dangerThreshold: 1,
   unit: '',
@@ -32,7 +32,18 @@ const ratio = computed(() => (props.max > 0 ? clamped.value / props.max : 0))
 
 const radius = computed(() => (props.size - props.stroke) / 2)
 const circumference = computed(() => 2 * Math.PI * radius.value)
-const dashOffset = computed(() => circumference.value * (1 - ratio.value))
+// Round linecaps extend stroke/2 past each arc endpoint (total `stroke`
+// across both ends). Scaling values strictly inside (0, 1) into
+// [0, 1 - capClearance] accounts for that overhang monotonically so values like
+// 97% and 99.3% remain visually distinct while never fusing into a 100% ring.
+const visualRatio = computed(() => {
+  if (ratio.value <= 0 || ratio.value >= 1) return ratio.value
+  const minGap = Math.max(2, props.stroke * 0.25)
+  const capClearance = (props.stroke + minGap) / circumference.value
+  const maxVisualRatio = Math.max(0.02, 1 - capClearance)
+  return ratio.value * maxVisualRatio
+})
+const dashOffset = computed(() => circumference.value * (1 - visualRatio.value))
 
 const state = computed<'safe' | 'warning' | 'danger'>(() => {
   if (ratio.value >= props.dangerThreshold) return 'danger'
@@ -54,11 +65,28 @@ function digitStagger(i: number, total: number): string | undefined {
   if (i === total - 1) return '2'
   return undefined
 }
+const ariaLabel = computed(() => props.label?.trim() || 'Progress')
+const ariaValueText = computed(() => `${valueText.value}${props.unit} of ${props.max}${props.unit}`)
 </script>
 
 <template>
-  <div class="progress-ring" :class="`progress-ring--${state}`">
-    <svg :width="size" :height="size" :viewBox="`0 0 ${size} ${size}`" class="progress-ring__svg">
+  <div
+    class="progress-ring"
+    :class="`progress-ring--${state}`"
+    role="progressbar"
+    :aria-valuenow="clamped"
+    :aria-valuemin="0"
+    :aria-valuemax="max"
+    :aria-label="ariaLabel"
+    :aria-valuetext="ariaValueText"
+  >
+    <svg
+      :width="size"
+      :height="size"
+      :viewBox="`0 0 ${size} ${size}`"
+      class="progress-ring__svg"
+      aria-hidden="true"
+    >
       <circle
         class="progress-ring__track"
         :cx="size / 2"
@@ -80,10 +108,14 @@ function digitStagger(i: number, total: number): string | undefined {
         :transform="`rotate(-90 ${size / 2} ${size / 2})`"
       />
     </svg>
-    <div class="progress-ring__center">
+    <div class="progress-ring__center" aria-hidden="true">
       <span
         :key="valueText"
         class="progress-ring__value-text t-digit-group is-animating"
+        :class="{
+          'progress-ring__value-text--compact': valueText.length >= 5,
+          'progress-ring__value-text--extra-compact': valueText.length >= 7,
+        }"
       >
         <span
           v-for="(ch, i) in valueChars"
@@ -110,7 +142,7 @@ function digitStagger(i: number, total: number): string | undefined {
   }
 
   &__track {
-    stroke: rgba(14, 33, 56, 0.08);
+    stroke: var(--color-ring-track);
   }
 
   &__value {
@@ -118,13 +150,13 @@ function digitStagger(i: number, total: number): string | undefined {
   }
 
   &--safe &__value {
-    stroke: var(--color-success);
+    stroke: var(--color-ring-safe);
   }
   &--warning &__value {
-    stroke: var(--color-warning);
+    stroke: var(--color-ring-warning);
   }
   &--danger &__value {
-    stroke: var(--color-danger);
+    stroke: var(--color-ring-danger);
   }
 
   &__center {
@@ -138,16 +170,28 @@ function digitStagger(i: number, total: number): string | undefined {
   }
 
   &__value-text {
-    font-size: var(--fs-md);
+    font-size: 16px;
     font-weight: var(--fw-bold);
     color: var(--color-text-primary);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+
+    &--compact {
+      font-size: 13.5px;
+      letter-spacing: -0.03em;
+    }
+
+    &--extra-compact {
+      font-size: 12.5px;
+      letter-spacing: -0.035em;
+    }
   }
 
   &__unit {
     font-size: var(--fs-xs);
     font-weight: var(--fw-semibold);
     color: var(--color-text-secondary);
-    margin-left: 2px;
+    margin-left: 1px;
   }
 
   &__label {

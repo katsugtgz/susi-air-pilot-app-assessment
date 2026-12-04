@@ -39,4 +39,22 @@ describe('ProgressBar', () => {
     const wrapper = mount(ProgressBar, { props: { value: 4, max: 8, showValue: false } })
     expect(wrapper.find('.progress-bar__caption').exists()).toBe(false)
   })
+
+  it('clamps aria-valuenow within 0..max for out-of-range values', () => {
+    const over = mount(ProgressBar, { props: { value: 99, max: 8 } })
+    const under = mount(ProgressBar, { props: { value: -5, max: 8 } })
+    expect(over.attributes('aria-valuenow')).toBe('8')
+    expect(under.attributes('aria-valuenow')).toBe('0')
+    expect(over.attributes('aria-valuemin')).toBe('0')
+    expect(over.attributes('aria-valuemax')).toBe('8')
+  })
+
+  it('always provides an accessible aria-label on the progressbar', () => {
+    const named = mount(ProgressBar, { props: { value: 4, max: 8, label: 'Daily' } })
+    const unnamed = mount(ProgressBar, { props: { value: 4, max: 8 } })
+    const blank = mount(ProgressBar, { props: { value: 4, max: 8, label: '   ' } })
+    expect(named.attributes('aria-label')).toBe('Daily')
+    expect(unnamed.attributes('aria-label')).toBe('Progress')
+    expect(blank.attributes('aria-label')).toBe('Progress')
+  })
 })

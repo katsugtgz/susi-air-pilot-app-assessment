@@ -32,4 +32,13 @@ describe('LimitCard', () => {
     const wrapper = mount(LimitCard, { props: { label: 'Weekly', value: 28, limit: 40, unit: 'h' } })
     expect(wrapper.find('.limit-card__limit').text()).toBe('of 40h')
   })
+
+  it('uses consistent thousands separators across ring, remaining, and limit >= 1,000h', () => {
+    const wrapper = mount(LimitCard, {
+      props: { label: 'Annual', value: 1000, limit: 2200, unit: 'h' },
+    })
+    expect(wrapper.find('.progress-ring__value-text').text()).toBe('1,000h')
+    expect(wrapper.find('.limit-card__remaining-value').text()).toBe('1,200h')
+    expect(wrapper.find('.limit-card__limit').text()).toBe('of 2,200h')
+  })
 })

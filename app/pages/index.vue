@@ -24,8 +24,6 @@ interface Credentials {
 }
 
 async function onSubmit(creds: Credentials) {
-  // Simulate a brief network round-trip for UX feedback, then establish the
-  // session and navigate.
   loading.value = true
   error.value = ''
   try {
@@ -46,14 +44,6 @@ function onContactCrd() {
 <template>
   <div class="sign-in-page">
     <Alert
-      variant="info"
-      title="Demo mode"
-      class="sign-in-page__alert"
-    >
-      Any Pilot ID and password opens the mock dashboard. No real authentication or live ops sync.
-    </Alert>
-
-    <Alert
       v-if="showCrdAlert"
       variant="info"
       title="Need help?"
@@ -66,6 +56,14 @@ function onContactCrd() {
     </Alert>
 
     <SignInForm :loading="loading" :error="error" @submit="onSubmit" @contact-crd="onContactCrd" />
+
+    <Alert
+      variant="info"
+      title="Demo mode"
+      class="sign-in-page__alert sign-in-page__demo"
+    >
+      Any Pilot ID and password opens the mock dashboard. No real authentication or live ops sync.
+    </Alert>
   </div>
 </template>
 
@@ -73,10 +71,14 @@ function onContactCrd() {
 .sign-in-page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 
   &__alert {
     width: 100%;
+  }
+
+  &__demo {
+    font-size: var(--fs-base-sm);
   }
 }
 </style>

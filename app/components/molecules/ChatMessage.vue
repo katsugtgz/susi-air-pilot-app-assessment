@@ -41,10 +41,10 @@ defineProps<Props>()
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 24px;
-    height: 24px;
+    width: 26px;
+    height: 26px;
     border-radius: 50%;
-    background: rgba(204, 26, 58, 0.08);
+    background: var(--color-red-soft);
     color: var(--color-red);
     flex-shrink: 0;
     margin-top: 2px;
@@ -55,21 +55,22 @@ defineProps<Props>()
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-lg);
     font-size: var(--fs-base-sm);
-    line-height: 1.4;
+    line-height: 1.45;
     white-space: pre-wrap;
     word-wrap: break-word;
     overflow-wrap: anywhere;
-    max-width: min(80%, 280px);
+    max-width: min(82%, 320px);
   }
 
   &--user &__bubble {
-    background: var(--color-red);
-    color: #fff;
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent);
     border-bottom-right-radius: var(--space-1);
   }
 
   &--assistant &__bubble {
-    background: var(--color-surface-alt);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border-subtle);
     color: var(--color-text-primary);
     border-bottom-left-radius: var(--space-1);
   }

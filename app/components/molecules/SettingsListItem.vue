@@ -15,10 +15,14 @@ interface Props {
   trailing?: 'none' | 'badge' | 'chevron'
   badgeLabel?: string
   badgeVariant?: 'safe' | 'soon' | 'expired' | 'neutral'
+  /** Show semantic dot on trailing badge (set false for version pills). */
+  badgeDot?: boolean
+  /** Optional quiet context text displayed before the trailing chevron/badge. */
+  value?: string
   /** Danger tint — used for Sign out. */
   danger?: boolean
-  /** Render as an anchor (`as="link"` requires `href`). */
-  as?: 'button' | 'link'
+  /** Render as an anchor (`as="link"` requires `href`) or static non-interactive row. */
+  as?: 'button' | 'link' | 'static'
   href?: string
   /** Disable interaction. */
   disabled?: boolean
@@ -26,6 +30,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   trailing: 'none',
   badgeVariant: 'neutral',
+  badgeDot: true,
   danger: false,
   as: 'button',
   disabled: false,
@@ -40,8 +45,23 @@ function onClick(event: MouseEvent) {
 </script>
 
 <template>
+  <div
+    v-if="as === 'static'"
+    class="settings-list-item settings-list-item--static"
+    :class="{ 'settings-list-item--danger': danger }"
+  >
+    <span v-if="icon" class="settings-list-item__icon" :class="{ 'settings-list-item__icon--danger': danger }">
+      <Icon :name="icon" :size="18" />
+    </span>
+    <span class="settings-list-item__label">{{ label }}</span>
+    <span class="settings-list-item__trailing">
+      <span v-if="value" class="settings-list-item__value">{{ value }}</span>
+      <Badge v-if="trailing === 'badge'" :variant="badgeVariant" :label="badgeLabel" :dot="badgeDot" />
+    </span>
+  </div>
+
   <a
-    v-if="as === 'link'"
+    v-else-if="as === 'link'"
     :href="disabled ? undefined : href"
     class="settings-list-item"
     :class="{ 'settings-list-item--danger': danger, 'settings-list-item--disabled': disabled }"
@@ -53,7 +73,8 @@ function onClick(event: MouseEvent) {
     </span>
     <span class="settings-list-item__label">{{ label }}</span>
     <span class="settings-list-item__trailing">
-      <Badge v-if="trailing === 'badge'" :variant="badgeVariant" :label="badgeLabel" />
+      <span v-if="value" class="settings-list-item__value">{{ value }}</span>
+      <Badge v-if="trailing === 'badge'" :variant="badgeVariant" :label="badgeLabel" :dot="badgeDot" />
       <Icon v-else-if="trailing === 'chevron'" name="chevron-right" :size="18" decorative />
     </span>
   </a>
@@ -71,7 +92,8 @@ function onClick(event: MouseEvent) {
     </span>
     <span class="settings-list-item__label">{{ label }}</span>
     <span class="settings-list-item__trailing">
-      <Badge v-if="trailing === 'badge'" :variant="badgeVariant" :label="badgeLabel" />
+      <span v-if="value" class="settings-list-item__value">{{ value }}</span>
+      <Badge v-if="trailing === 'badge'" :variant="badgeVariant" :label="badgeLabel" :dot="badgeDot" />
       <Icon v-else-if="trailing === 'chevron'" name="chevron-right" :size="18" decorative />
     </span>
   </button>
@@ -83,26 +105,39 @@ function onClick(event: MouseEvent) {
   align-items: center;
   gap: var(--space-3);
   width: 100%;
-  padding: var(--space-3) var(--space-2);
+  min-height: 54px;
+  padding: var(--space-3) var(--space-3);
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
   font-family: inherit;
   font-size: var(--fs-base);
-  font-weight: var(--fw-medium);
+  font-weight: var(--fw-semibold);
   color: var(--color-text-primary);
   text-align: left;
   text-decoration: none;
   cursor: pointer;
   transition: background 0.15s ease;
 
-  &:hover:not(.settings-list-item--disabled) {
+  &:hover:not(.settings-list-item--disabled):not(.settings-list-item--static) {
     background: var(--color-surface-alt);
   }
 
   &:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
     box-shadow: var(--shadow-focus);
+  }
+
+  &--static {
+    cursor: default;
+  }
+
+  &__value {
+    font-size: var(--fs-sm);
+    font-weight: var(--fw-medium);
+    color: var(--color-text-muted);
+    font-variant-numeric: tabular-nums;
   }
 
   &__icon {
@@ -117,8 +152,8 @@ function onClick(event: MouseEvent) {
     flex-shrink: 0;
 
     &--danger {
-      background: rgba(204, 26, 58, 0.08);
-      color: var(--color-danger);
+      background: var(--color-expired-bg);
+      color: var(--color-expired-fg);
     }
   }
 
@@ -134,12 +169,12 @@ function onClick(event: MouseEvent) {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
-    color: var(--color-text-secondary);
+    color: var(--color-text-muted);
     flex-shrink: 0;
   }
 
   &--danger {
-    color: var(--color-danger);
+    color: var(--color-expired-fg);
   }
 
   &--disabled {

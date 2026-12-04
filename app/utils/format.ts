@@ -12,11 +12,14 @@ export function roundHours(value: number, decimals = 1): number {
   return Math.round((value + Number.EPSILON) * factor) / factor
 }
 
-/** Format an hours value with unit, trimmed of trailing zeros (e.g. "24.6h", "8h"). */
+/**
+ * Format an hours value with unit, grouped with thousands separators and
+ * trimmed of trailing zeros (e.g. "1,200h", "24.6h", "8h").
+ */
 export function formatHours(value: number, unit = 'h', decimals = 1): string {
   const rounded = roundHours(value, decimals)
-  // Drop trailing ".0" so whole hours render as "8h" not "8.0h".
-  const text = Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(decimals)
+  const normalized = rounded === 0 ? 0 : rounded
+  const text = normalized.toLocaleString('en-US', { maximumFractionDigits: decimals })
   return `${text}${unit}`
 }
 

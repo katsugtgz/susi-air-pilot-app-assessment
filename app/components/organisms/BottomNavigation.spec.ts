@@ -40,4 +40,42 @@ describe('BottomNavigation', () => {
     expect(badges).toHaveLength(1)
     expect(badges[0]?.text()).toBe('3')
   })
+
+  it('omits the Copilot button when showCopilotAction is false (default)', () => {
+    const wrapper = mount(BottomNavigation, { props: { items, activeRoute: '/home' } })
+    expect(wrapper.find('.bottom-navigation__copilot').exists()).toBe(false)
+  })
+
+  it('renders the Copilot button between first and second halves with Open AI copilot label', () => {
+    const fourItems: NavItem[] = [
+      ...items,
+      { label: 'More', icon: 'menu', to: '/more' },
+    ]
+    const wrapper = mount(BottomNavigation, {
+      props: { items: fourItems, activeRoute: '/home', showCopilotAction: true },
+    })
+
+    const children = wrapper.findAll('nav.bottom-navigation > button')
+    expect(children).toHaveLength(5)
+    expect(children.map((el) => el.find('.bottom-nav-item__label, .bottom-navigation__copilot-label').text())).toEqual([
+      'Home',
+      'Schedule',
+      'Copilot',
+      'Logbook',
+      'More',
+    ])
+
+    const copilotBtn = wrapper.find('.bottom-navigation__copilot')
+    expect(copilotBtn.exists()).toBe(true)
+    expect(copilotBtn.attributes('aria-label')).toBe('Open AI copilot')
+  })
+
+  it('emits open-copilot when the Copilot button is clicked', async () => {
+    const wrapper = mount(BottomNavigation, {
+      props: { items, activeRoute: '/home', showCopilotAction: true },
+    })
+    await wrapper.find('.bottom-navigation__copilot').trigger('click')
+    expect(wrapper.emitted('open-copilot')).toHaveLength(1)
+    expect(wrapper.emitted('navigate')).toBeUndefined()
+  })
 })

@@ -68,20 +68,29 @@ function onClick(event: MouseEvent) {
   }
 
   &:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
     box-shadow: var(--shadow-focus);
   }
 
   &--sm {
-    height: var(--control-height-sm);
+    min-height: 40px;
     padding: 0 var(--space-4);
     font-size: var(--fs-base-sm);
+
+    @media (max-width: 639px) {
+      min-height: 44px;
+    }
   }
 
   &--md {
     height: var(--control-height-md);
     padding: 0 var(--space-6);
     font-size: var(--fs-base);
+
+    @media (max-width: 639px) {
+      min-height: 44px;
+    }
   }
 
   &--lg {
@@ -91,10 +100,16 @@ function onClick(event: MouseEvent) {
   }
 
   &--primary {
-    background: var(--color-red);
-    color: #fff;
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent);
+    box-shadow: 0 2px 6px rgba(204, 26, 58, 0.22);
     &:hover:not(.base-button--disabled):not(.base-button--loading) {
-      background: var(--color-red-dark);
+      background: var(--color-accent-fill-hover);
+      box-shadow: 0 4px 12px rgba(204, 26, 58, 0.28);
+    }
+    &:focus-visible,
+    &:focus-visible:hover:not(.base-button--disabled):not(.base-button--loading) {
+      box-shadow: var(--shadow-focus);
     }
   }
 
@@ -102,8 +117,10 @@ function onClick(event: MouseEvent) {
     background: var(--color-surface);
     color: var(--color-text-primary);
     border-color: var(--color-border);
+    box-shadow: var(--shadow-xs);
     &:hover:not(.base-button--disabled):not(.base-button--loading) {
       background: var(--color-surface-alt);
+      border-color: var(--color-text-muted);
     }
   }
 
@@ -111,15 +128,16 @@ function onClick(event: MouseEvent) {
     background: transparent;
     color: var(--color-red);
     &:hover:not(.base-button--disabled):not(.base-button--loading) {
-      background: rgba(230, 55, 87, 0.08);
+      background: var(--color-red-soft);
     }
   }
 
   &--danger {
-    background: var(--color-danger);
-    color: #fff;
+    background: var(--color-accent-fill);
+    color: var(--color-on-accent);
+    box-shadow: 0 2px 6px rgba(204, 26, 58, 0.2);
     &:hover:not(.base-button--disabled):not(.base-button--loading) {
-      background: var(--color-red-dark);
+      background: var(--color-accent-fill-hover);
     }
   }
 

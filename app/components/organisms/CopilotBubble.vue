@@ -35,6 +35,7 @@ let dragStartY = 0
 let dragStartBubbleX = 0
 let dragStartBubbleY = 0
 let dragMoved = false
+let suppressNextClick = false
 let pointerId: number | null = null
 
 function clampToViewport(posX: number, posY: number): { x: number; y: number } {
@@ -108,6 +109,7 @@ function onPointerDown(event: PointerEvent) {
   if (event.button !== undefined && event.button !== 0) return
   dragging = true
   dragMoved = false
+  suppressNextClick = false
   dragStartX = event.clientX
   dragStartY = event.clientY
   dragStartBubbleX = x.value
@@ -127,13 +129,19 @@ function onPointerMove(event: PointerEvent) {
   y.value = next.y
 }
 
-function onPointerUp(event: PointerEvent) {
-  if (!dragging) return
+function finishPointer(event: PointerEvent): boolean {
+  if (!dragging) return false
   dragging = false
   if (pointerId !== null) {
     ;(event.currentTarget as HTMLElement).releasePointerCapture?.(pointerId)
     pointerId = null
   }
+  return true
+}
+
+function onPointerUp(event: PointerEvent) {
+  if (!finishPointer(event)) return
+  suppressNextClick = true
   if (!dragMoved) {
     // Tap → open the sheet.
     openSheet()
@@ -141,6 +149,26 @@ function onPointerUp(event: PointerEvent) {
     // Drag end → snap to nearest edge.
     snapToNearestEdge()
   }
+}
+
+function onPointerCancel(event: PointerEvent) {
+  if (!finishPointer(event)) return
+  // Cancelled pointer streams do not emit a trailing click; ensure we never
+  // leave suppression latched and swallow a subsequent keyboard activation.
+  suppressNextClick = false
+  if (dragMoved) {
+    snapToNearestEdge()
+  }
+}
+
+function onButtonClick() {
+  // Pointer taps already opened via onPointerUp; keyboard Enter/Space fires
+  // click without pointer events, so open the sheet here for WCAG keyboard access.
+  if (suppressNextClick) {
+    suppressNextClick = false
+    return
+  }
+  openSheet()
 }
 
 function openSheet() {
@@ -188,8 +216,8 @@ const bubbleStyle = computed(() => ({
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
       @pointerup="onPointerUp"
-      @pointercancel="onPointerUp"
-      @click.prevent
+      @pointercancel="onPointerCancel"
+      @click="onButtonClick"
     >
       <Icon name="sparkles" :size="22" />
     </button>
@@ -220,40 +248,55 @@ const bubbleStyle = computed(() => ({
   width: 56px;
   height: 56px;
   border-radius: 50%;
-  border: 0;
-  background: var(--color-red);
-  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: linear-gradient(145deg, var(--color-accent-fill) 0%, var(--color-accent-fill-hover) 100%);
+  color: var(--color-on-accent);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: var(--shadow-md);
+  box-shadow: var(--shadow-lg), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   pointer-events: auto;
   touch-action: none;
   user-select: none;
-  animation: copilot-pulse 2.4s ease-in-out infinite;
+  animation: copilot-pulse 2.8s ease-in-out infinite;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
 
   &:focus-visible {
-    outline: none;
-    box-shadow: var(--shadow-focus), var(--shadow-md);
+    animation: none;
+    outline: 2px solid var(--color-red);
+    outline-offset: 2px;
+    box-shadow: var(--shadow-focus), var(--shadow-lg);
   }
 
   &:hover {
-    background: var(--color-red-dark);
+    transform: translateY(-1px) scale(1.03);
+    background: var(--color-accent-fill-hover);
   }
 
   &:active {
-    transform: scale(0.96);
+    transform: scale(0.95);
   }
 
   &--snapping {
-    transition: left 0.25s ease, top 0.25s ease;
+    transition: left 0.25s ease, top 0.25s ease, transform 0.15s ease;
   }
 }
 
 @keyframes copilot-pulse {
-  0%, 100% { box-shadow: var(--shadow-md), 0 0 0 0 rgba(204, 26, 58, 0.35); }
-  50% { box-shadow: var(--shadow-md), 0 0 0 8px rgba(204, 26, 58, 0); }
+  0%,
+  100% {
+    box-shadow:
+      var(--shadow-lg),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 0 0 0 color-mix(in srgb, var(--color-accent-fill) 35%, transparent);
+  }
+  50% {
+    box-shadow:
+      var(--shadow-lg),
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 0 0 8px color-mix(in srgb, var(--color-accent-fill) 0%, transparent);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

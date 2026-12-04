@@ -64,4 +64,29 @@ describe('ActionCenter', () => {
 
     expect(wrapper.emitted('navigate')).toEqual([[{ item: routed[0], to: '/more' }]])
   })
+
+  describe('header badge variant reflects highest item severity', () => {
+    it('uses safe variant when no items are open', () => {
+      const wrapper = mount(ActionCenter, { props: { items: [] } })
+      expect(wrapper.find('.badge').classes()).toContain('badge--safe')
+    })
+
+    it('uses neutral variant for info-only items', () => {
+      const wrapper = mount(ActionCenter, { props: { items: [items[2]!] } })
+      expect(wrapper.find('.badge').classes()).toContain('badge--neutral')
+      expect(wrapper.find('.badge__label').text()).toBe('1 open')
+    })
+
+    it('uses soon variant when highest severity is warning', () => {
+      const wrapper = mount(ActionCenter, { props: { items: [items[1]!, items[2]!] } })
+      expect(wrapper.find('.badge').classes()).toContain('badge--soon')
+      expect(wrapper.find('.badge__label').text()).toBe('2 open')
+    })
+
+    it('uses expired variant when any item has danger severity', () => {
+      const wrapper = mount(ActionCenter, { props: { items: [items[2]!, items[0]!] } })
+      expect(wrapper.find('.badge').classes()).toContain('badge--expired')
+      expect(wrapper.find('.badge__label').text()).toBe('2 open')
+    })
+  })
 })

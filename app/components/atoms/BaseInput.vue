@@ -39,6 +39,11 @@ const inputType = computed(() => {
 // the label→input association survives). Explicit `id`/`name` still win.
 const generatedId = useId()
 const inputId = computed(() => props.id ?? props.name ?? generatedId)
+const describedBy = computed(() => {
+  if (props.error) return `${inputId.value}-error`
+  if (props.hint) return `${inputId.value}-hint`
+  return undefined
+})
 
 function onInput(event: Event) {
   const target = event.target as HTMLInputElement
@@ -59,6 +64,8 @@ function onInput(event: Event) {
         :disabled="disabled"
         :required="required"
         :autocomplete="autocomplete"
+        :aria-invalid="error ? 'true' : undefined"
+        :aria-describedby="describedBy"
         class="base-input__control"
         @input="onInput"
         @blur="(p) => emit('blur', p)"
@@ -75,8 +82,8 @@ function onInput(event: Event) {
         {{ showPassword ? 'Hide' : 'Show' }}
       </button>
     </div>
-    <p v-if="error" class="base-input__error">{{ error }}</p>
-    <p v-else-if="hint" class="base-input__hint">{{ hint }}</p>
+    <p v-if="error" :id="`${inputId}-error`" class="base-input__error" role="alert">{{ error }}</p>
+    <p v-else-if="hint" :id="`${inputId}-hint`" class="base-input__hint">{{ hint }}</p>
   </div>
 </template>
 
@@ -88,7 +95,7 @@ function onInput(event: Event) {
 
   &__label {
     font-size: var(--fs-base-sm);
-    font-weight: var(--fw-medium);
+    font-weight: var(--fw-semibold);
     color: var(--color-text-primary);
   }
 
@@ -97,18 +104,22 @@ function onInput(event: Event) {
     display: flex;
     align-items: center;
     background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    border: 1px solid var(--color-control-border);
     border-radius: var(--radius-md);
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  }
+
+  &:not(.base-input--disabled):not(.base-input--error):not(:focus-within) &__field:hover {
+    border-color: var(--color-text-secondary);
   }
 
   &__control {
     flex: 1;
-    height: var(--control-height-md);
+    height: 44px;
     padding: 0 var(--space-4);
     background: transparent;
     border: 0;
-    outline: none;
+    outline: 2px solid transparent;
     color: var(--color-text-primary);
     font-family: var(--font-sans);
     font-size: var(--fs-base);
@@ -124,16 +135,30 @@ function onInput(event: Event) {
   }
 
   &__reveal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
     background: transparent;
     border: 0;
     padding: 0 var(--space-3);
+    border-radius: var(--radius-sm);
     color: var(--color-text-secondary);
     font-size: var(--fs-base-sm);
     font-weight: var(--fw-semibold);
     cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease;
 
     &:hover {
+      background: var(--color-overlay);
       color: var(--color-text-primary);
+    }
+
+    &:focus-visible {
+      outline: 2px solid transparent;
+      outline-offset: 2px;
+      box-shadow: var(--shadow-focus);
     }
   }
 
@@ -144,7 +169,7 @@ function onInput(event: Event) {
 
   &--error &__field {
     border-color: var(--color-danger);
-    box-shadow: 0 0 0 3px rgba(230, 55, 87, 0.14);
+    box-shadow: var(--shadow-focus);
   }
 
   &--error &__label {

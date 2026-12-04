@@ -41,5 +41,18 @@ describe('LatestNewsCarousel', () => {
   it('renders empty when no items', () => {
     const wrapper = mount(LatestNewsCarousel, { props: { items: [] } })
     expect(wrapper.findAll('.news-card')).toHaveLength(0)
+    expect(wrapper.find('.latest-news-carousel__sr-only').exists()).toBe(false)
+  })
+
+  it('announces carousel position when multiple items exist and hides it for <= 1 item', () => {
+    const multi = mount(LatestNewsCarousel, { props: { items } })
+    const status = multi.find('.latest-news-carousel__sr-only')
+    expect(status.exists()).toBe(true)
+    expect(status.attributes('role')).toBe('status')
+    expect(status.attributes('aria-live')).toBe('polite')
+    expect(status.text()).toBe('1 of 3')
+
+    const single = mount(LatestNewsCarousel, { props: { items: items.slice(0, 1) } })
+    expect(single.find('.latest-news-carousel__sr-only').exists()).toBe(false)
   })
 })

@@ -59,24 +59,32 @@ function onKeydown(event: KeyboardEvent) {
   padding: 0;
   border: 0;
   border-radius: var(--radius-full);
-  background: var(--color-border);
+  background: var(--color-control-border);
   cursor: pointer;
   transition: background 0.18s ease;
 
+  // Expand touch hit area to 44x44px without changing visual track height.
+  &::after {
+    content: '';
+    position: absolute;
+    inset: -9px 0;
+  }
+
   &:focus-visible {
-    outline: none;
+    outline: 2px solid transparent;
+    outline-offset: 2px;
     box-shadow: var(--shadow-focus);
   }
 
   &:hover:not(.toggle-switch--disabled) {
-    background: var(--color-text-muted);
+    background: var(--color-text-secondary);
   }
 
   &--on {
-    background: var(--color-success);
+    background: var(--color-switch-on);
 
     &:hover:not(.toggle-switch--disabled) {
-      background: var(--color-success);
+      background: var(--color-switch-on);
       filter: brightness(1.05);
     }
   }
@@ -93,8 +101,8 @@ function onKeydown(event: KeyboardEvent) {
     width: 20px;
     height: 20px;
     border-radius: 50%;
-    background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
+    background: var(--color-switch-thumb);
+    box-shadow: var(--shadow-switch-thumb);
     transition: transform 0.18s ease;
     will-change: transform;
   }
